@@ -1,0 +1,408 @@
+@layer theme, base, vendor, components, utilities;
+@import "tailwindcss";
+@import "select2/dist/css/select2.css" layer(vendor);
+@import "leaflet/dist/leaflet.css" layer(vendor);
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/inter-variable.woff2") format("woff2");
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-forest: #234b3c;
+  --color-forest-hover: #183b2e;
+  --color-canvas: #f5f7f2;
+  --color-sidebar: #f8faf7;
+  --color-surface: #ffffff;
+  --color-gold: #c5a46d;
+  --color-sage: #64766a;
+  --color-ink: #1f2d26;
+  --color-muted: #718077;
+  --color-line: #e4eae3;
+  --color-success: #16835d;
+  --color-warning: #d39a36;
+  --color-danger: #c84c4c;
+  --color-info: #3779a5;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-sm text-ink antialiased;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply outline-offset-4 focus-visible:outline-2 focus-visible:outline-forest;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  input[type="checkbox"] {
+    @apply size-4 shrink-0 rounded border-line accent-forest;
+  }
+  select.field {
+    padding-right: 2rem;
+  }
+  ::selection {
+    @apply bg-forest/15;
+  }
+}
+
+[x-cloak] {
+  display: none !important;
+}
+
+@layer components {
+  .panel {
+    @apply min-w-0 rounded-2xl border border-line bg-surface p-5 sm:p-6;
+  }
+  .field {
+    @apply mt-2 block min-h-11 w-full min-w-0 rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:border-forest focus:outline-2 focus:outline-forest/15 disabled:bg-sidebar disabled:text-muted;
+  }
+  .field[aria-invalid="true"] {
+    @apply border-danger;
+  }
+  .button {
+    @apply inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-lg border border-forest bg-forest px-4 py-2.5 text-sm font-semibold text-white hover:bg-forest-hover disabled:cursor-wait disabled:opacity-60;
+  }
+  .secondary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-sidebar disabled:opacity-60;
+  }
+  .danger {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-danger bg-danger px-4 py-2.5 text-sm font-semibold text-white hover:brightness-90 disabled:opacity-60;
+  }
+  .icon-button {
+    @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-sage hover:bg-forest/5 hover:text-forest;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.16em] text-sage;
+  }
+  .table {
+    @apply w-full text-left text-sm;
+  }
+  .table th {
+    @apply whitespace-nowrap border-b border-line bg-sidebar/60 px-5 py-3.5 text-xs font-medium text-sage;
+  }
+  .table td {
+    @apply border-b border-line/70 px-5 py-4 align-middle;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .table tbody tr:hover {
+    @apply bg-sidebar/70;
+  }
+  .table td:last-child,
+  .table th:last-child {
+    @apply text-right;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-md border border-line bg-sidebar px-2 py-1 text-xs font-medium text-sage;
+  }
+  .status-active {
+    @apply border-success/15 bg-success/5 text-forest;
+  }
+  .status-inactive {
+    @apply border-line bg-sidebar text-sage;
+  }
+  .choice {
+    @apply flex min-h-12 items-start gap-3 rounded-lg border border-line p-3 text-sm hover:bg-sidebar has-checked:border-forest/40 has-checked:bg-forest/5;
+  }
+  .form-section {
+    @apply grid gap-5 border-b border-line pb-6 last:border-b-0 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)];
+  }
+  .form-section h2 {
+    @apply text-base font-semibold;
+  }
+  .form-section p {
+    @apply mt-1.5 text-xs leading-relaxed text-sage;
+  }
+  .pagination {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-line px-5 py-4 text-xs text-sage;
+  }
+  .nav-link {
+    @apply relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sage hover:bg-forest/5 hover:text-forest;
+  }
+  .nav-link.active {
+    @apply bg-forest/8 font-semibold text-forest;
+  }
+  .nav-link.active::before {
+    @apply absolute -left-3 h-5 w-0.5 rounded-full bg-forest content-[''];
+  }
+  .quick-link {
+    @apply flex items-center gap-4 rounded-xl border border-line p-4 hover:border-forest/30 hover:bg-sidebar;
+  }
+}
+
+.admin-sidebar {
+  width: 272px;
+}
+.admin-workspace {
+  margin-left: 272px;
+}
+.sidebar-copy {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sidebar-mini .admin-sidebar {
+  width: 80px;
+}
+.sidebar-mini .admin-workspace {
+  margin-left: 80px;
+}
+.sidebar-mini .sidebar-copy,
+.sidebar-mini .sidebar-group-title {
+  display: none;
+}
+.sidebar-mini .nav-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+.sidebar-mini .sidebar-profile {
+  justify-content: center;
+}
+.sidebar-mini .sidebar-brand {
+  justify-content: center;
+}
+.sidebar-mini .sidebar-footer {
+  padding-inline: 12px;
+}
+
+@media (max-width: 1023px) {
+  .admin-sidebar,
+  .sidebar-mini .admin-sidebar {
+    width: min(272px, calc(100vw - 40px));
+  }
+  .admin-workspace,
+  .sidebar-mini .admin-workspace {
+    margin-left: 0;
+  }
+  .sidebar-mini .sidebar-copy,
+  .sidebar-mini .sidebar-group-title {
+    display: block;
+  }
+  .sidebar-mini .nav-link,
+  .sidebar-mini .sidebar-profile,
+  .sidebar-mini .sidebar-brand {
+    justify-content: flex-start;
+  }
+  .sidebar-mini .nav-link {
+    padding-inline: 12px;
+  }
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  .drawer-open .admin-sidebar {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Library widgets inherit the existing Tailwind design system; no second CSS framework. */
+@layer components {
+  .toast {
+    @apply flex items-start gap-2 rounded-xl border bg-surface p-4 text-sm text-ink shadow-lg;
+  }
+  .admin-dialog {
+    @apply m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl overflow-y-auto rounded-2xl border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/35;
+  }
+  .admin-datatable .dt-container {
+    @apply relative;
+  }
+  .admin-datatable .dt-layout-row {
+    @apply my-4 flex flex-wrap items-center justify-between gap-4;
+  }
+  .admin-datatable .dt-layout-table {
+    @apply block min-w-0;
+  }
+  .admin-datatable .dt-layout-cell {
+    @apply min-w-0;
+  }
+  .admin-datatable .dt-search,
+  .admin-datatable .dt-length {
+    @apply flex flex-wrap items-center gap-2 text-xs text-sage;
+  }
+  .admin-datatable .dt-input {
+    @apply min-h-10 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink;
+  }
+  .admin-datatable .dt-info {
+    @apply text-xs text-sage;
+  }
+  .admin-datatable .dt-paging {
+    @apply flex flex-wrap items-center gap-1;
+  }
+  .admin-datatable .dt-paging-button {
+    @apply min-h-10 min-w-10 rounded-lg border border-line px-3 py-2 text-sm text-sage hover:bg-sidebar;
+  }
+  .admin-datatable .dt-paging-button.current {
+    @apply border-forest bg-forest text-white;
+  }
+  .admin-datatable .dt-paging-button.disabled {
+    @apply cursor-default opacity-40;
+  }
+  .admin-datatable .dt-processing {
+    @apply absolute left-1/2 top-16 z-10 -translate-x-1/2 rounded-xl border border-line bg-surface px-6 py-3 text-sm text-forest shadow-sm;
+  }
+  .admin-datatable .dt-orderable-asc,
+  .admin-datatable .dt-orderable-desc {
+    @apply cursor-pointer;
+  }
+  .admin-datatable .dt-ordering-asc .dt-column-title::after {
+    content: " ↑";
+  }
+  .admin-datatable .dt-ordering-desc .dt-column-title::after {
+    content: " ↓";
+  }
+  .admin-datatable .dt-empty {
+    @apply py-12 text-center text-sage;
+  }
+  .admin-ui .select2-container {
+    @apply mt-2 block min-w-0 max-w-full text-sm;
+  }
+  .admin-ui .select2-container .select2-selection {
+    @apply min-h-11 rounded-lg border border-line bg-surface text-ink;
+  }
+  .admin-ui .select2-container .select2-selection--single {
+    @apply flex h-11 items-center px-3 pr-8;
+  }
+  .admin-ui .select2-selection--single .select2-selection__rendered {
+    @apply p-0 leading-5;
+  }
+  .admin-ui .select2-selection__placeholder {
+    @apply text-muted;
+  }
+  .admin-ui .select2-hidden-accessible ~ .select-field-icon {
+    @apply hidden;
+  }
+  .admin-ui .select2-container .select2-selection__rendered {
+    @apply !text-ink;
+  }
+  .admin-ui .select2-container .select2-selection--multiple {
+    @apply px-2 py-1;
+  }
+  .admin-ui .select2-container .select2-selection__choice {
+    @apply !border-line !bg-sidebar !text-ink;
+  }
+  .admin-ui .select2-container--focus .select2-selection {
+    @apply outline-2 outline-offset-2 outline-forest;
+  }
+  .admin-ui .select2-container--disabled .select2-selection {
+    @apply bg-sidebar opacity-60;
+  }
+  .admin-ui .select2-dropdown {
+    @apply !rounded-lg !border-line !bg-surface text-sm text-ink shadow-lg;
+  }
+  .admin-ui .select2-search__field {
+    @apply !rounded-md !border-line text-sm text-ink;
+  }
+  .admin-ui .select2-results__option {
+    @apply px-3 py-2.5;
+  }
+  .admin-ui
+    .select2-results__option--highlighted.select2-results__option--selectable {
+    @apply !bg-forest !text-white;
+  }
+  .admin-ui .select2-selection[aria-invalid="true"] {
+    @apply border-danger;
+  }
+}
+
+@layer components {
+  .admin-ui .select2-selection__arrow {
+    @apply right-3 top-0 flex h-full w-4 items-center justify-center;
+  }
+  .admin-ui .select2-selection__arrow b {
+    @apply static m-0 block size-2 rotate-45 border-0 border-b-2 border-r-2 border-sage;
+  }
+  .admin-ui .select2-container--open .select2-selection__arrow b {
+    @apply -rotate-135 border-0 border-b-2 border-r-2 border-sage;
+  }
+}
+
+@layer components {
+  .action-menu {
+    @apply fixed m-0 w-56 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface p-1.5 text-sm text-ink shadow-lg;
+    inset: auto;
+  }
+  .action-item {
+    @apply flex min-h-10 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-sidebar focus-visible:bg-sidebar;
+  }
+}
+
+/* Private GPX route explorer: geographic geometry on a schematic grid. */
+.gpx-explorer { overflow: hidden; border: 1px solid #dce5da; border-radius: 1rem; }
+.gpx-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .8rem 1rem; background: #f8faf7; border-bottom: 1px solid #dce5da; }
+.gpx-route-badge { display: inline-flex; align-items: center; gap: .5rem; font-size: .75rem; font-weight: 600; color: #234b3c; }
+.gpx-control { display: inline-flex; align-items: center; justify-content: center; min-width: 2rem; min-height: 2rem; border: 1px solid transparent; border-radius: .5rem; background: white; font-size: 1.1rem; font-weight: 500; transition: background .15s; }
+.gpx-control:hover:not(:disabled) { border-color: #dce5da; background: #edf3ea; }
+.gpx-control:disabled { opacity: .35; cursor: default; }
+.gpx-fit { padding: 0 .65rem; font-size: .75rem; }
+.gpx-stage { position: relative; isolation: isolate; background: #edf3e9; }
+.gpx-viewport { max-height: 36rem; overflow: auto; overscroll-behavior: contain; scrollbar-color: #b6c7b8 #edf3e9; }
+.gpx-drawing { display: block; width: 100%; min-height: 20rem; }
+.gpx-compass { position: absolute; z-index: 1; top: 1rem; right: 1rem; display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .6rem .8rem; border: 1px solid #dce5da; border-radius: .75rem; background: #ffffffde; font-size: .6rem; font-weight: 700; color: #234b3c; pointer-events: none; }
+.gpx-map-caption { position: absolute; bottom: .75rem; left: .75rem; padding: .3rem .6rem; border-radius: .4rem; background: #ffffffda; font-size: .65rem; color: #64766a; pointer-events: none; }
+.gpx-route-shadow, .gpx-route-casing, .gpx-route-line { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.gpx-route-shadow { stroke: #234b3c; stroke-opacity: .09; stroke-width: 16; }
+.gpx-route-casing { stroke: white; stroke-width: 8; }
+.gpx-route-line { stroke: url(#gpx-route); stroke-width: 4; }
+.gpx-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; border-top: 1px solid #dce5da; padding: 1rem; background: #fff; }
+@media (max-width: 640px) { .gpx-toolbar { padding: .65rem; } .gpx-drawing { min-height: 16rem; } }
+
+/* GPX elevation viewer. Relief is generated only from recorded GPX elevations. */
+.gpx-view-switch { display: inline-flex; padding: .2rem; gap: .2rem; border: 1px solid #dce5da; border-radius: .7rem; background: #edf2ea; }
+.gpx-view-switch button { padding: .45rem .8rem; border-radius: .5rem; font-size: .75rem; font-weight: 600; color: #64766a; }
+.gpx-view-switch button.is-active { background: #234b3c; color: white; box-shadow: 0 2px 5px #234b3c20; }
+.gpx-view-switch button:disabled { opacity: .4; cursor: default; }
+.gpx-3d-stage { position: relative; background: #0b252a; }
+.gpx-3d-canvas { display: block; width: 100%; height: clamp(22rem, 45vw, 36rem); touch-action: none; cursor: grab; }
+.gpx-3d-canvas:active { cursor: grabbing; }
+.gpx-3d-heading { position: absolute; top: 1.3rem; left: 1.3rem; color: #c4f5df; font-size: .7rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; pointer-events: none; }
+.gpx-3d-heading small { display: block; margin-top: .45rem; color: #93b2ae; font-size: .65rem; text-transform: none; letter-spacing: .02em; font-weight: 400; }
+.gpx-3d-dot { display: inline-block; width: .4rem; height: .4rem; margin-right: .5rem; border-radius: 50%; background: #64e5bd; box-shadow: 0 0 10px #64e5bd80; }
+.gpx-3d-settings { position: absolute; top: 1rem; right: 1rem; width: 10rem; border: 1px solid #90c6b12b; border-radius: .75rem; padding: .75rem; background: #102c30e8; color: #d9ece3; font-size: .65rem; }
+.gpx-3d-settings label { display: flex; align-items: center; justify-content: space-between; }
+.gpx-3d-settings input { width: 100%; margin: .75rem 0; accent-color: #64e5bd; }
+.gpx-orbit-button { min-width: 1.8rem; min-height: 1.8rem; border-radius: .35rem; background: #ffffff0d; font-size: .9rem; }
+.gpx-orbit-button:hover { background: #ffffff20; }
+.gpx-3d-help { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; text-align: center; font-size: .65rem; color: #9cbab3; pointer-events: none; }
+.gpx-elevation-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.gpx-elevation-stat { padding: 1rem; border: 1px solid #e4eae3; border-radius: .8rem; background: #f8faf7; }
+.gpx-elevation-stat p { font-size: .7rem; color: #64766a; }
+.gpx-elevation-stat strong { display: block; margin-top: .4rem; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gpx-elevation-stat small { font-size: .75rem; font-weight: 400; color: #64766a; }
+.gpx-stat-gain { background: #eef8f1; border-color: #d6e9dc; color: #16835d; }
+.gpx-stat-loss { background: #f9f4e9; border-color: #ede2cb; color: #9b7736; }
+.gpx-profile { margin-top: 1rem; padding: 1.1rem; border: 1px solid #e4eae3; border-radius: .8rem; }
+.gpx-elevation-notice { margin-top: 1rem; padding: 1rem; border-radius: .75rem; background: #f8faf7; border: 1px dashed #dce5da; color: #64766a; font-size: .8rem; }
+@media (max-width: 640px) { .gpx-elevation-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gpx-3d-settings { top: auto; bottom: 2.75rem; right: .75rem; width: 9rem; } .gpx-3d-heading { top: 1rem; left: 1rem; } .gpx-elevation-stat strong { font-size: 1.2rem; } }
+
+/* Keep Leaflet's panes below admin dialogs and retain visible provider credits. */
+.gpx-map-stage { position: relative; isolation: isolate; z-index: 0; }
+.gpx-map-viewport { height: clamp(24rem, 48vw, 38rem); width: 100%; background: #e8efe5; }
+.gpx-map-viewport .leaflet-control-attribution { max-width: min(44rem, 85vw); white-space: normal; font-size: 10px; line-height: 1.5; background: #ffffffed; }
+.gpx-map-viewport .leaflet-control-attribution a { color: #234b3c; text-decoration: underline; }
+.gpx-provider-logo { display: block; max-width: 95px; padding: 4px; border-radius: 4px; background: #ffffffed; }
+.gpx-provider-logo img { display: block; width: 85px; height: auto; max-height: 42px; object-fit: contain; }
+.gpx-map-status { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 1000; padding: .65rem 1rem; border-radius: .65rem; background: #fffffff0; box-shadow: 0 4px 20px #234b3c15; font-size: .8rem; }
+.gpx-map-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; padding: 1rem; border: 1px solid #ede2cb; border-radius: .75rem; background: #f9f4e9; font-size: .8rem; }
+.gpx-view-switch { flex-wrap: wrap; }
+.gpx-map-viewport .leaflet-bottom.leaflet-right { max-width: calc(100% - 115px); }
+.gpx-map-viewport .leaflet-bottom.leaflet-right .leaflet-control-attribution { max-width: 100%; }

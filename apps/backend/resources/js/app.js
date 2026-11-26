@@ -1,0 +1,53 @@
+import Alpine from "alpinejs";
+import { registerAdmin } from "./admin/interactions.js";
+import { registerToasts } from "./admin/toast.js";
+import { registerModals, bindModalLinks } from "./admin/modal.js";
+import { registerForms, bindFormSubmission } from "./admin/ajax.js";
+import {
+  initializeTables,
+  bindTables,
+  destroyTables,
+} from "./admin/datatable.js";
+import {
+  initializeSelects,
+  resetSelects,
+  destroySelects,
+} from "./admin/select2.js";
+
+import { bindActionDropdowns } from "./admin/actions-dropdown.js";
+
+import { createGpxExplorer } from "./admin/gpx-explorer.js";
+
+Alpine.data("gpxExplorer", createGpxExplorer);
+import { registerReservationForm } from "./admin/reservation-form.js";
+
+registerReservationForm(Alpine);
+registerAdmin(Alpine);
+registerToasts(Alpine);
+registerModals(Alpine);
+window.Alpine = Alpine;
+Alpine.start();
+
+if (document.getElementById("admin-ui-config")) {
+  registerForms();
+  bindFormSubmission();
+  bindModalLinks();
+  bindActionDropdowns();
+  bindTables();
+  initializeSelects();
+  initializeTables();
+  document.addEventListener("admin-form-reset", (event) =>
+    resetSelects(event.target),
+  );
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      registerForms();
+      initializeSelects();
+      initializeTables();
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    destroySelects(document);
+    destroyTables(document);
+  });
+}

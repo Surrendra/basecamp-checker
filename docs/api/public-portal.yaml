@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Basecamp Public Portal
+  version: 1.0.0
+  description: Read-only Phase 7 API. No accounts, booking or payments. Responses are no-store.
+servers:
+  - url: http://127.0.0.1:8000/api/public
+security: []
+components:
+  parameters:
+    Hostname:
+      in: header
+      name: X-Basecamp-Host
+      required: false
+      schema: {type: string}
+      description: Public hostname selector, independently validated against BASE_DOMAIN. Defaults to request Host; never an authorization credential. Forwarded-Host is ignored.
+    TrailId:
+      in: path
+      name: trail
+      required: true
+      schema: {type: integer, minimum: 1}
+  responses:
+    NotFound:
+      description: Unknown/reserved host, inactive mountain/basecamp, or trail outside selected basecamp.
+    Unavailable:
+      description: Backend unavailable; no stack trace or configuration is exposed.
+paths:
+  /basecamp:
+    get:
+      operationId: publicBasecamp
+      parameters:
+        - {$ref: '#/components/parameters/Hostname'}
+      responses:
+        '200':
+          description: Explicit public profile, active trail summaries, current regulations and bounded upcoming/active closures. No personal profiles, reservation records, creator IDs, original GPX or storage paths. See phase-7-report.md for complete field semantics.
+        '404': {$ref: '#/components/responses/NotFound'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /trails/{trail}:
+    get:
+      operationId: publicTrail
+      parameters:
+        - {$ref: '#/components/parameters/Hostname'}
+        - {$ref: '#/components/parameters/TrailId'}
+      responses:
+        '200':
+          description: Scoped active trail with safe numeric GPX geometry/elevation (or null) and public closure windows. GPX metadata/author/filename are excluded.
+        '404': {$ref: '#/components/responses/NotFound'}
+  /trails/{trail}/availability:
+    get:
+      operationId: publicTrailQuota
+      parameters:
+        - {$ref: '#/components/parameters/Hostname'}
+        - {$ref: '#/components/parameters/TrailId'}
+        - in: query
+          name: from
+          schema: {type: string, format: date}
+          description: Local calendar date; today through today plus 90 days. Defaults to operational today.
+        - in: query
+          name: days
+          schema: {type: integer, minimum: 1, maximum: 31, default: 14}
+      responses:
+        '200':
+          description: Local dates with configured flag, capacity/remaining (null if unconfigured), closure_affected flag. Informational only; never a booking guarantee. Daily capacity is independent from basecamp daily_capacity.
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {description: Invalid date/range; basecamp_id and hiking_trail_id selectors are prohibited.}

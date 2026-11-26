@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'email' => 'Alamat email',
+    'password' => 'Kata sandi',
+    'confirm_password' => 'Konfirmasi kata sandi',
+    'new_password' => 'Kata sandi baru',
+    'password_hint' => 'Minimal 12 karakter.',
+    'login' => 'Masuk',
+    'logout' => 'Keluar',
+    'signing_in' => 'Sedang masuk…',
+    'forgot_password' => 'Lupa kata sandi?',
+    'reset_title' => 'Atur ulang kata sandi',
+    'reset_password' => 'Atur ulang kata sandi',
+    'choose_password' => 'Pilih kata sandi baru',
+    'reset_description' => 'Masukkan email untuk meminta tautan pengaturan ulang kata sandi yang aman.',
+    'send_link' => 'Kirim tautan pengaturan ulang',
+    'back_to_login' => 'Kembali ke halaman masuk',
+    'welcome' => 'Selamat datang di ruang kerja Anda',
+    'hide_password' => 'Sembunyikan kata sandi',
+    'show_password' => 'Tampilkan kata sandi',
+    'failed' => 'Email atau kata sandi tidak valid.',
+    'inactive' => 'Akun Anda tidak aktif.',
+    'throttle' => 'Terlalu banyak percobaan masuk. Coba lagi dalam :seconds detik.',
+];

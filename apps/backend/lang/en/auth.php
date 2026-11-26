@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'email' => 'Email address',
+    'password' => 'Password',
+    'confirm_password' => 'Confirm password',
+    'new_password' => 'New password',
+    'password_hint' => 'At least 12 characters.',
+    'login' => 'Sign in',
+    'logout' => 'Sign out',
+    'signing_in' => 'Signing in…',
+    'forgot_password' => 'Forgot your password?',
+    'reset_title' => 'Reset your password',
+    'reset_password' => 'Reset password',
+    'choose_password' => 'Choose a new password',
+    'reset_description' => 'Enter your email to request a secure password reset link.',
+    'send_link' => 'Send reset link',
+    'back_to_login' => 'Back to sign in',
+    'welcome' => 'Welcome to your workspace',
+    'hide_password' => 'Hide password',
+    'show_password' => 'Show password',
+    'failed' => 'The provided credentials are invalid.',
+    'inactive' => 'Your account is inactive.',
+    'throttle' => 'Too many login attempts. Try again in :seconds seconds.',
+];
