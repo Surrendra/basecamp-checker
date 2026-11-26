@@ -1,7 +1,13 @@
 @extends($fragment ?? false ? 'layouts.fragment' : 'layouts.admin')
 @section('title', __('master.'.($record ? 'edit_' : 'add_').$resource))
 @section('content')
-    <x-admin.page-header :title="__('master.'.($record ? 'edit_' : 'add_').$resource)" :description="__('master.'.$resource.'_description')" />
+    <x-admin.page-header :title="__('master.'.($record ? 'edit_' : 'add_').$resource)" :description="__('master.'.$resource.'_description')">
+        <x-slot:actions>
+            @if ($record && $resource === 'basecamps')
+                <a class="secondary" href="{{ route('admin.basecamps.gallery', $record->id) }}">{{ __('gallery.title') }}</a>
+            @endif
+        </x-slot:actions>
+    </x-admin.page-header>
     <form method="POST" action="{{ $record ? route('admin.'.$resource.'.update', $record->id) : route('admin.'.$resource.'.store') }}" data-admin-form @if (!$record) data-reset-on-success @endif data-refresh="{{ $resource }}" class="space-y-6">
         @csrf
         @if ($record) @method('PUT') @endif

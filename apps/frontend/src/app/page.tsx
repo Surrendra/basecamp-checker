@@ -5,6 +5,7 @@ import { portalHost, portalFetch, PortalFailure } from "@/lib/portal";
 import type { Profile, Language } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
 import { PortalShell, PortalSkeleton, PortalUnavailable, Mark, localDateTime } from "@/components/portal-shell";
+import { PhotoGallery } from "@/components/photo-gallery";
 
 type Props = { searchParams: Promise<{ lang?: string }> };
 export default function Page(props: Props) { return <Suspense fallback={<PortalSkeleton/>}><Home {...props}/></Suspense>; }
@@ -26,5 +27,6 @@ async function Home({ searchParams }: Props) {
     <section className="site-wrap section notices-grid"><div><p className="eyebrow">{c.notices}</p><h2>{c.closures}</h2><p className="muted">{c.timezone}</p></div><div className="closure-list">{profile.closures.length?profile.closures.map((closure,index)=><article className="closure-card" key={index}><span className="closure-icon" aria-hidden="true">!</span><div><h3>{closure.trail_name}</h3><p className="closure-date">{localDateTime(closure.starts_at,lang)} — {localDateTime(closure.ends_at,lang)}</p><p>{closure.reason}</p></div></article>):<p className="empty-state">{c.noClosures}</p>}</div></section>
     <section id="peraturan" className="rules-section"><div className="site-wrap section"><p className="eyebrow">{c.rules}</p><div className="section-heading"><h2>{c.check}</h2><p>{c.rulesHint}</p></div><div className="regulations">{profile.regulations.map(rule=><details key={rule.code}><summary><span>{rule.title}</span><span className="rule-meta">{c.version} {rule.version} · {rule.is_required?c.required:c.optional}</span></summary><div className="regulation-content">{rule.content}</div></details>)}</div>{!profile.regulations.length&&<p className="empty-state">{c.noRules}</p>}</div></section>
     <section id="kontak" className="site-wrap section contact-grid"><div><p className="eyebrow">{c.contact}</p><h2>{b.name}</h2><p>{c.hours}</p>{b.address&&<div className="contact-line"><strong>{c.address}</strong><p>{b.address}</p></div>}<div className="contact-actions">{telephone?<a className="button dark" href={`tel:${telephone}`}>{c.phone}</a>:<p className="muted">{c.noContact}</p>}{directions&&<a className="button outline" href={directions} target="_blank" rel="noopener noreferrer">{c.directions}</a>}</div></div><aside className="booking-card"><Mark/><h3>{c.book}</h3><p>{c.bookHint}</p><span className="booking-tag">SIMAKSI · {c.updated}</span></aside></section>
+    <PhotoGallery photos={profile.gallery || []} name={b.name} lang={lang}/>
   </PortalShell>;
 }

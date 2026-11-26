@@ -33,6 +33,15 @@ erDiagram
         bigint id PK
         bigint mountain_id FK
     }
+    basecamp_photos {
+        bigint id PK
+        bigint basecamp_id FK
+        string path UK
+        string caption
+        smallint sort_order
+        smallint width
+        smallint height
+    }
     user_basecamps {
         bigint id PK
         bigint user_id FK
@@ -195,6 +204,7 @@ erDiagram
     users |o--o{ user_basecamps : "assigned_by"
     basecamps ||--o{ basecamp_settings : "basecamp_id"
     basecamps ||--o{ hiking_trails : "basecamp_id"
+    basecamps ||--o{ basecamp_photos : "basecamp_id"
     hiking_trails ||--o{ trail_quotas : "hiking_trail_id"
     hiking_trails ||--o{ trail_closures : "hiking_trail_id"
     users |o--o{ trail_closures : "created_by"

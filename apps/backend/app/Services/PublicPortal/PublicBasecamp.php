@@ -52,6 +52,7 @@ class PublicBasecamp
 
         return ['basecamp' => ['name' => $settings?->public_name ?: $camp->name, 'subdomain' => $camp->subdomain, 'description' => $settings?->public_description ?: $camp->mountain->description, 'address' => $camp->address, 'phone' => $camp->contact_phone, 'latitude' => $camp->latitude, 'longitude' => $camp->longitude, 'primary_color' => is_string($color) && preg_match('/\A#[0-9a-f]{6}\z/iD', $color) ? $color : '#234b3c', 'mountain' => ['name' => $camp->mountain->name, 'elevation_meters' => $camp->mountain->elevation_meters]],
             'map_providers' => config('trails.maps'),
+            'gallery' => $camp->photos()->limit(20)->get()->map(fn ($photo) => ['id' => $photo->id, 'caption' => $photo->caption, 'width' => $photo->width, 'height' => $photo->height])->all(),
             'trails' => $camp->hikingTrails()->where('status', 'active')->orderBy('name')->limit(100)->get()->map(fn ($t) => $this->summary($t))->all(), 'closures' => $this->closures($camp), 'regulations' => $regulations, 'timezone' => config('trails.timezone'), 'local_today' => now(config('trails.timezone'))->format('Y-m-d'), 'online_booking_available' => false];
     }
 

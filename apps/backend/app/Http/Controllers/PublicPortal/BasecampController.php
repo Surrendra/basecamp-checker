@@ -4,11 +4,19 @@ namespace App\Http\Controllers\PublicPortal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PublicPortal\AvailabilityRequest;
+use App\Services\Administration\GalleryImage;
 use App\Services\PublicPortal\PublicBasecamp;
 use Illuminate\Http\Request;
 
 class BasecampController extends Controller
 {
+    public function photo(Request $request, PublicBasecamp $service, GalleryImage $images, int $photo)
+    {
+        $camp = $service->resolve($request);
+
+        return $images->response($camp->photos()->findOrFail($photo));
+    }
+
     private function respond(array $data)
     {
         return response()->json(['data' => $data])->header('Cache-Control', 'private, no-store')->header('Vary', 'Host, X-Basecamp-Host')->header('X-Content-Type-Options', 'nosniff');

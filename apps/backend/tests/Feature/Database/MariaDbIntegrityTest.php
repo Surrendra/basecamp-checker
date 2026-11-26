@@ -93,6 +93,26 @@ class MariaDbIntegrityTest extends TestCase
         }
     }
 
+    public function test_bali_trails_are_scoped_repeatable_and_do_not_invent_operational_data(): void
+    {
+        $this->seed(BaliMasterDataSeeder::class);
+        $camps = Basecamp::where('code', 'like', 'BALI-%')->get();
+        $this->assertCount(5, $camps);
+        foreach ($camps as $camp) {
+            $trail = HikingTrail::where('basecamp_id', $camp->id)->sole();
+            $this->assertNull($trail->distance_km);
+            $this->assertNull($trail->gpx_path);
+            $this->assertSame(0, $trail->quotas()->count());
+            $this->assertSame(0, $trail->closures()->count());
+        }
+        $trail = HikingTrail::where('basecamp_id', $camps->first()->id)->sole();
+        $trail->update(['name' => 'Verified operator edit', 'status' => 'inactive']);
+        $this->seed(BaliMasterDataSeeder::class);
+        $this->assertSame('Verified operator edit', $trail->fresh()->name);
+        $this->assertSame('inactive', $trail->fresh()->status);
+        $this->assertSame(5, HikingTrail::whereIn('basecamp_id', $camps->modelKeys())->count());
+    }
+
     public function test_every_factory_creates_a_valid_entity_graph(): void
     {
         foreach (glob(app_path('Models/*.php')) as $file) {

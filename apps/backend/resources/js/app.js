@@ -17,8 +17,10 @@ import {
 import { bindActionDropdowns } from "./admin/actions-dropdown.js";
 
 import { createGpxExplorer } from "./admin/gpx-explorer.js";
+import { createGalleryUploader } from "./admin/gallery-upload.js";
 
 Alpine.data("gpxExplorer", createGpxExplorer);
+Alpine.data("galleryUpload", createGalleryUploader);
 import { registerReservationForm } from "./admin/reservation-form.js";
 
 registerReservationForm(Alpine);

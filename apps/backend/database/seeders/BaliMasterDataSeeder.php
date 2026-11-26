@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Basecamp;
+use App\Models\HikingTrail;
 use App\Models\Mountain;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,13 @@ class BaliMasterDataSeeder extends Seeder
                     if ($camp->mountain_id !== $mountain->id) {
                         throw new LogicException('A Bali seed code belongs to another mountain; refusing to transfer ownership.');
                     }
+                    [$trailCode, $trailName] = $this->trails()[$campCode];
+                    HikingTrail::firstOrCreate(['basecamp_id' => $camp->id, 'code' => $trailCode], [
+                        'name' => $trailName,
+                        'description' => null,
+                        'distance_km' => null,
+                        'status' => 'active',
+                    ]);
                 }
             }
         });
@@ -58,6 +66,17 @@ class BaliMasterDataSeeder extends Seeder
             'BALI-ABANG' => [
                 ['BALI-ABANG-SUTER', 'Pendakian Gunung Abang', 'abang-suter', 'Jalan Raya Kintamani, Desa Suter Abang Batu Dinding, Bangli, Bali'],
             ],
+        ];
+    }
+
+    private function trails(): array
+    {
+        return [
+            'BALI-AGUNG-PENGUBENGAN' => ['AGUNG-PENGUBENGAN', 'Jalur Gunung Agung via Pengubengan Besakih'],
+            'BALI-AGUNG-PASAR-AGUNG' => ['AGUNG-PASAR-AGUNG', 'Jalur Gunung Agung via Pasar Agung Sebudi'],
+            'BALI-BATUR-TOYA-BUNGKAH' => ['BATUR-TOYA-BUNGKAH', 'Jalur Gunung Batur via Toya Bungkah'],
+            'BALI-BATUR-PURA-JATI' => ['BATUR-PURA-JATI', 'Jalur Gunung Batur via Pura Jati'],
+            'BALI-ABANG-SUTER' => ['ABANG-SUTER', 'Jalur Pendakian Gunung Abang via Suter'],
         ];
     }
 }

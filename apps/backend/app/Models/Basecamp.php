@@ -84,6 +84,11 @@ class Basecamp extends Model
         return $this->hasOne(BasecampSetting::class, 'basecamp_id');
     }
 
+    public function photos(): HasMany
+    {
+        return $this->hasMany(BasecampPhoto::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'user_basecamps', 'basecamp_id', 'user_id')->withTimestamps()->withPivot(['id', 'assigned_by', 'assigned_at', 'revoked_at', 'is_active']);

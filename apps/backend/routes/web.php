@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BasecampGalleryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MasterDataController;
 use App\Http\Controllers\Admin\OptionController;
@@ -32,6 +33,11 @@ Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth'
 Route::middleware(['auth', 'auth.session', EnsureActiveAdministrator::class])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
     Route::prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('basecamps/{basecamp}/gallery', [BasecampGalleryController::class, 'index'])->whereNumber('basecamp')->name('basecamps.gallery');
+        Route::post('basecamps/{basecamp}/photos', [BasecampGalleryController::class, 'store'])->whereNumber('basecamp')->middleware('throttle:20,1')->name('basecamps.photos.store');
+        Route::get('basecamps/{basecamp}/photos/{photo}', [BasecampGalleryController::class, 'image'])->whereNumber(['basecamp', 'photo'])->name('basecamps.photos.image');
+        Route::put('basecamps/{basecamp}/photos/{photo}', [BasecampGalleryController::class, 'update'])->whereNumber(['basecamp', 'photo'])->name('basecamps.photos.update');
+        Route::delete('basecamps/{basecamp}/photos/{photo}', [BasecampGalleryController::class, 'destroy'])->whereNumber(['basecamp', 'photo'])->name('basecamps.photos.destroy');
         Route::get('data/{resource}', TableController::class)->middleware('throttle:120,1')->name('data');
         Route::get('options/{resource}', OptionController::class)->middleware('throttle:120,1')->name('options');
         Route::get('reservation-options/{resource}', ReservationOptionController::class)->middleware('throttle:120,1')->name('reservation-options');

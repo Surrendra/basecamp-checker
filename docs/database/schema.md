@@ -1,5 +1,14 @@
 # Database schema — Phase 2
 
+Later addition (26 November 2026): migration `2026_11_26_000011` adds
+`basecamp_photos` / `BasecampPhoto` for the public gallery. It has BIGINT `id`,
+required `basecamp_id` with RESTRICT foreign key, unique VARCHAR(255) private
+`path`, nullable VARCHAR(255) `caption`, unsigned SMALLINT `sort_order` (default
+0), `width` and `height`, plus timestamps. The listing index is
+`(basecamp_id, sort_order, id)`. Paths are hidden from serialization; the API
+selects only ID, caption and dimensions. There is no original-filename or EXIF
+column. See [gallery report](../basecamp-gallery-report.md) for lifecycle rules.
+
 ## Conventions and migration safety
 
 MariaDB is the only database target. The developer's existing DBngin connection

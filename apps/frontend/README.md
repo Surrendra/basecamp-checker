@@ -17,7 +17,7 @@ the basecamp from the request hostname and fetches Laravel's public API on the
 server, without caching tenant responses. `BACKEND_API_URL` stays server-only.
 
 Run `pnpm serve:backend` and `pnpm dev:frontend` from the repository root. In local
-development, open `http://demo-north.localhost:3000` (or an existing active
+development, open `http://batur-toya-bungkah.localhost:3000` (or an existing active
 basecamp's subdomain). The local alias must match Laravel's `PUBLIC_LOCAL_DOMAIN`.
 Unknown, reserved, and inactive basecamps are unavailable.
 

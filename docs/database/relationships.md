@@ -9,6 +9,8 @@ For indirectly scoped entities, query through a previously authorized parent.
 Core paths:
 
 - Mountain → basecamps → trails → dated quotas and closure windows.
+- Basecamp → gallery photos (`Basecamp.photos(): HasMany`, ordered by
+  `sort_order`, then ID); `BasecampPhoto.basecamp(): BelongsTo` via `basecamp_id`.
 - User ↔ roles ↔ permissions; user ↔ assigned basecamps.
 - User → optional hiker profile; hiker → participant records across reservations.
 - Basecamp/trail → reservation → participants, attendance logs, and status history.

@@ -63,7 +63,7 @@ pnpm serve:backend
 pnpm dev:frontend
 ```
 
-Open `http://demo-north.localhost:3000`, or replace `demo-north` with an existing
+Open `http://batur-toya-bungkah.localhost:3000`, or replace `batur-toya-bungkah` with an existing
 active basecamp subdomain. Local development uses `PUBLIC_LOCAL_DOMAIN=localhost`;
 Laravel permits this alias only in local/testing environments. Production
 hostname resolution uses matching `BASE_DOMAIN` / `NEXT_PUBLIC_BASE_DOMAIN`.

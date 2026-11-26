@@ -140,10 +140,17 @@ before committing, and confirm `.env` files remain ignored.
 Per-basecamp public pages include profile/contact, active trails, GPX maps and
 elevations, quota information, closures, and regulations, in Indonesian/English.
 Run `pnpm serve:backend` and `pnpm dev:frontend`, then open
-`http://demo-north.localhost:3000` or another existing active basecamp subdomain.
+`http://batur-toya-bungkah.localhost:3000` or another existing active basecamp subdomain.
 Local hostname aliases must match the backend configuration. Accounts, booking,
 payments, and check-in remain subsequent milestones.
 See [Phase 7 report](docs/phase-7-report.md) for API boundaries and validation.
+
+Basecamp photos can be managed from the admin basecamp Detail/Edit page via
+**Photo gallery**. The public portal displays the scoped gallery and lightbox.
+Photo uploads use Dropzone.js and AJAX with previews/progress and in-place list
+refresh; limits remain 3 photos per upload, 2 MiB each and 20 per basecamp.
+See [gallery report](docs/basecamp-gallery-report.md) for upload limits, migration,
+runtime requirements and test coverage.
 
 ## Phase 6 — Reservation administration
 
