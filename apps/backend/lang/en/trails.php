@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'gpx_satellite_3d' => 'Satellite 3D',
+    'gpx_satellite_3d_hint' => 'Satellite imagery over terrain elevation. Drag to pan; right-drag or use the controls to rotate and tilt. Requires internet and WebGL. Terrain heights may differ from GPX readings; the profile uses GPX elevations.',
+    'gpx_satellite_3d_error' => 'Satellite 3D could not load completely. Retry or switch to Satellite 2D.',
+
+    'gpx_selected_elevation' => 'Elevation',
+    'gpx_profile_interaction' => 'Click or hold and drag the dot along the profile to inspect distance and elevation. Use arrow keys to move, Home / End to jump.',
+
     'gpx_topo' => 'Topographic',
     'gpx_satellite' => 'Satellite',
     'gpx_map_label' => 'Interactive route map',

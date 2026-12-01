@@ -162,7 +162,7 @@ class TrailGpx
                 $footprint[] = [$x, $y, 0];
                 if ($altitude !== null) {
                     $readings[] = $altitude;
-                    $run[] = [$x, $y, $altitude, $distance];
+                    $run[] = [$x, $y, $altitude, $distance, $lat, $lon];
                     if ($previous !== null && $previous[2] !== null) {
                         $delta = $altitude - $previous[2];
                         $gain += max(0, $delta);
@@ -226,7 +226,7 @@ class TrailGpx
                 'distance_km' => round($distance / 1000, 2),
                 'profiles' => $profiles,
             ],
-            'scene' => ['geo' => array_map(fn ($segment) => array_map(fn ($point) => [$point[0], $point[1]], $segment), $data['segments']), 'ground' => $sample($ground), 'routes' => $sampledRuns, 'minimum' => $minimum, 'maximum' => $maximum],
+            'scene' => ['distance' => $distance, 'geo' => array_map(fn ($segment) => array_map(fn ($point) => [$point[0], $point[1]], $segment), $data['segments']), 'ground' => $sample($ground), 'routes' => $sampledRuns, 'minimum' => $minimum, 'maximum' => $maximum],
         ];
     }
 

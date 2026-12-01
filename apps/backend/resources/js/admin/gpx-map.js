@@ -9,7 +9,7 @@ export function mountGpxMap(L, element, segments, providers, callbacks = {}) {
     zoomControl: false, attributionControl: true, preferCanvas: true,
     scrollWheelZoom: false, minZoom: 2, maxZoom: 19,
   });
-  let base, active, logo, disposed = false;
+  let selection, base, active, logo, disposed = false;
   try {
     const route = L.featureGroup().addTo(map);
     const bounds = L.latLngBounds([]);
@@ -34,6 +34,12 @@ export function mountGpxMap(L, element, segments, providers, callbacks = {}) {
     };
     fit();
     return {
+      selectPoint(point) {
+        if (disposed) return;
+        if (selection) selection.setLatLng(point);
+        else selection = L.circleMarker(point, { radius: 9, color: '#e26938', weight: 4, fillColor: '#fff', fillOpacity: 1, interactive: false }).addTo(map);
+        selection.bringToFront();
+      },
       setBase(mode) {
         if (disposed || !providers[mode]) return;
         const provider = providers[mode];

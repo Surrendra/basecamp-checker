@@ -108,3 +108,45 @@ Third-party map tiles require internet and retain their provider terms/credits.
 
 Temporary verification servers were stopped after the checks. No site was
 published or deployed.
+
+
+## Basecamp carousel master data — 1 December 2026
+
+The administration sidebar now includes **Basecamp carousel** under master data.
+The listing uses the existing basecamp view permission and assignment scope;
+mutations require the basecamp update policy, rechecked inside transactions.
+Each basecamp has its own upload, caption, sort order, active flag, and delete
+controls. Up to 20 images are allowed, with up to 3 per upload. Image limits and
+EXIF stripping reuse the existing gallery image processor. Carousel records and
+private files are separate from gallery photos. New images are active by default.
+
+The public profile adds `carousel`; the homepage hero consumes it instead of
+`gallery`. Only active slides and hostname-owned images are public. If no active
+slides exist, the illustration remains visible. Existing gallery photos are not
+automatically copied or published as carousel slides. `docs/api/public-portal.yaml`
+documents the additive profile field and image endpoint. No new dependencies.
+
+Migration `2026_12_01_000012` was reviewed with `migrate --pretend`, then applied
+to the existing development MariaDB database and the isolated test database.
+No database resets or `.env` edits were performed. Build, lint/typecheck, Blade
+compilation, Pint, and JavaScript suites passed. The transaction-only MariaDB
+suite passed all 190 tests (3,566 assertions), including carousel ordering and
+scoped-listing regressions. Default backend tests: 47 passed, 143 opt-in tests
+skipped. JavaScript suites: 36 backend UI tests and 2 frontend hostname tests
+passed. The OpenAPI YAML parses successfully; Postman CLI lint could not run
+because the local process exits with `SecItemCopyMatching failed -50`. Browser
+visual verification remains outstanding.
+
+
+Carousel upload limits now allow 10 MB per image (3 images per batch). Gallery
+images retain their 2 MB application limit. The shared upload widget accepts a
+carousel-only size setting; dimensions and re-encoding rules are unchanged.
+`pnpm serve:backend` and Composer dev use `scripts/serve-backend.sh`, which adds
+`infra/php/uploads.ini` after the existing PHP scan directory: 10 MB per file,
+32 MB per request. Restart running servers to pick up these settings. External
+PHP-FPM/web servers need equivalent upload and request-body limits.
+
+Carousel source images now permit up to 6,000 pixels per side and 24 megapixels
+within the 10 MB file limit, accommodating 6,000 × 4,000 landscape photographs.
+Stored images remain capped at 2,000 pixels on the longest side. Gallery source
+limits remain unchanged.

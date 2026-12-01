@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Basecamp Public Portal
-  version: 1.1.0
+  version: 1.2.0
   description: Read-only Phase 7 API. No accounts, booking or payments. Responses are no-store.
 servers:
   - url: http://127.0.0.1:8000/api/public
@@ -25,6 +25,25 @@ components:
     Unavailable:
       description: Backend unavailable; no stack trace or configuration is exposed.
 paths:
+  /basecamp/carousel-images/{photo}:
+    get:
+      summary: Stream an active carousel image owned by the hostname-resolved basecamp
+      operationId: publicBasecampCarouselImage
+      parameters:
+        - {$ref: '#/components/parameters/Hostname'}
+        - in: path
+          name: photo
+          required: true
+          schema: {type: integer, minimum: 1}
+      responses:
+        '200':
+          description: Re-encoded JPEG with private/no-store and nosniff headers. No original image metadata or filename. Tenant ownership and active status are revalidated for each request. Inactive images return 404.
+          content:
+            image/jpeg:
+              schema: {type: string, format: binary}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {description: Rate limit exceeded.}
+        '503': {$ref: '#/components/responses/Unavailable'}
   /basecamp/photos/{photo}:
     get:
       summary: Stream a photo owned by the active hostname-resolved basecamp
@@ -51,7 +70,7 @@ paths:
         - {$ref: '#/components/parameters/Hostname'}
       responses:
         '200':
-          description: Explicit public profile, ordered gallery (up to 20 photos), active trail summaries, current regulations and bounded upcoming/active closures. No personal profiles, reservation records, creator IDs, original GPX or storage paths. See phase-7-report.md for complete field semantics.
+          description: Explicit public profile, ordered active carousel and separate gallery (up to 20 images each), active trail summaries, current regulations and bounded upcoming/active closures. No personal profiles, reservation records, creator IDs, original GPX or storage paths. See phase-7-report.md for complete field semantics.
           content:
             application/json:
               schema:
@@ -60,6 +79,19 @@ paths:
                   data:
                     type: object
                     properties:
+                      carousel:
+                        description: Active homepage slides ordered by sort_order then ID, independent of gallery photos. Empty when no slides are configured.
+                        type: array
+                        maxItems: 20
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required: [id, caption, width, height]
+                          properties:
+                            id: {type: integer, minimum: 1}
+                            caption: {type: string, nullable: true, maxLength: 255}
+                            width: {type: integer, minimum: 1, maximum: 2000}
+                            height: {type: integer, minimum: 1, maximum: 2000}
                       gallery:
                         type: array
                         maxItems: 20

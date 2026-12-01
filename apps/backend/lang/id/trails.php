@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'gpx_satellite_3d' => 'Satelit 3D',
+    'gpx_satellite_3d_hint' => 'Citra satelit di atas relief medan. Geser untuk menjelajah; tahan tombol kanan atau gunakan kontrol untuk memutar dan memiringkan. Memerlukan internet dan WebGL. Elevasi medan dapat berbeda dari GPX; grafik tetap memakai elevasi GPX.',
+    'gpx_satellite_3d_error' => 'Satelit 3D tidak dapat dimuat sepenuhnya. Coba lagi atau gunakan Satelit 2D.',
+
+    'gpx_selected_elevation' => 'Elevasi',
+    'gpx_profile_interaction' => 'Klik atau tahan dan geser dot pada grafik untuk melihat jarak dan elevasi. Gunakan tombol panah untuk berpindah, Home / End untuk ke awal atau akhir.',
+
     'gpx_topo' => 'Topografi',
     'gpx_satellite' => 'Satelit',
     'gpx_map_label' => 'Peta rute interaktif',

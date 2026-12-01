@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'workspace_label' => 'Ruang administrasi',
+    'story_title' => 'Awal yang baik untuk setiap pendakian.',
+    'story_description' => 'Kelola basecamp, jalur, dan reservasi dalam satu ruang kerja. Lebih tertata, dari persiapan hingga perjalanan.',
+    'login_heading' => 'Selamat datang kembali.',
+    'login_description' => 'Masuk dengan akun Anda untuk mengelola operasional basecamp.',
+    'staff_access' => 'Khusus administrator dan staf berwenang.',
+
     'email' => 'Alamat email',
     'password' => 'Kata sandi',
     'confirm_password' => 'Konfirmasi kata sandi',

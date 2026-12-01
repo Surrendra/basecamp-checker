@@ -9,6 +9,15 @@ required `basecamp_id` with RESTRICT foreign key, unique VARCHAR(255) private
 selects only ID, caption and dimensions. There is no original-filename or EXIF
 column. See [gallery report](../basecamp-gallery-report.md) for lifecycle rules.
 
+Later addition (1 December 2026): migration `2026_12_01_000012` adds
+`basecamp_carousel_images` / `BasecampCarouselImage`, independently from gallery
+photos. Columns: BIGINT `id`, required `basecamp_id` (RESTRICT foreign key),
+unique VARCHAR(255) private `path`, nullable VARCHAR(255) `caption`, BOOLEAN
+`is_active` (default true), unsigned SMALLINT `sort_order` (default 0), `width`,
+`height`, and timestamps. Index: `(basecamp_id, sort_order, id)`. Public profiles
+expose only active slides ordered by sort order and ID, limited to 20. Inactive
+images cannot be fetched through the public image endpoint.
+
 ## Conventions and migration safety
 
 MariaDB is the only database target. The developer's existing DBngin connection

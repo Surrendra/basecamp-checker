@@ -5,10 +5,46 @@ export function projectPoint(point, yaw, pitch) {
   return [x * Math.cos(yaw) - y * Math.sin(yaw), depth * Math.sin(pitch) - z * Math.cos(pitch), depth];
 }
 
-export function createGpxExplorer(loadMap = () => import('./gpx-map.js')) {
+export function createGpxExplorer(loadMap = () => import('./gpx-map.js'), loadSatellite = () => import('./gpx-satellite-3d.js')) {
+  let profileDrag = null, satelliteView, satellitePromise, satelliteGeneration = 0;
   let scene, observer, frame, drag, providers, mapView, mapPromise, destroyed = false;
   return {
     zoom: 1, mode: '2d', yaw: -0.6, pitch: 0.6, exaggeration: 2,
+    satelliteLoading: false, satelliteError: false, satelliteZoom: 12,
+    get satelliteActive() { return this.mode === 'satellite3d'; },
+    selectedPoint: null, profilePoints: [], profileDistance: 0,
+    get profileX() { return 45 + (this.profileDistance > 0 ? (this.selectedPoint?.[3] ?? 0) / this.profileDistance : 0.5) * 870; },
+    get profileY() { return 155 - (scene?.maximum > scene?.minimum ? ((this.selectedPoint?.[2] ?? scene.minimum) - scene.minimum) / (scene.maximum - scene.minimum) : 0.5) * 120; },
+    selectPoint(point) {
+      this.selectedPoint = point;
+      if (point?.length >= 6) mapView?.selectPoint?.([point[4], point[5]]);
+      if (point?.length >= 6) satelliteView?.selectPoint([point[4], point[5]]);
+      this.draw();
+    },
+    selectProfile(event) {
+      const svg = event.currentTarget;
+      const matrix = svg.getScreenCTM();
+      if (!matrix || !this.profilePoints.length) return;
+      const cursor = svg.createSVGPoint(); cursor.x = event.clientX; cursor.y = event.clientY;
+      const fraction = Math.max(0, Math.min(1, (cursor.matrixTransform(matrix.inverse()).x - 45) / 870));
+      const distance = fraction * this.profileDistance;
+      this.selectPoint(this.profilePoints.reduce((best, point) => Math.abs(point[3] - distance) < Math.abs(best[3] - distance) ? point : best));
+    },
+    profileDown(event) {
+      if (event.button !== 0 && event.pointerType !== 'touch') return;
+      event.preventDefault();
+      profileDrag = event.pointerId; event.currentTarget.setPointerCapture(event.pointerId);
+      this.selectProfile(event);
+    },
+    profileMove(event) { if (profileDrag === event.pointerId) this.selectProfile(event); },
+    profileUp() { profileDrag = null; },
+    profileKey(event) {
+      const index = this.profilePoints.indexOf(this.selectedPoint);
+      const last = this.profilePoints.length - 1;
+      const next = { ArrowLeft: index - 1, ArrowDown: index - 1, ArrowRight: index + 1, ArrowUp: index + 1, Home: 0, End: last }[event.key];
+      if (next === undefined || last < 0) return;
+      event.preventDefault(); this.selectPoint(this.profilePoints[Math.max(0, Math.min(last, next))]);
+    },
     mapLoading: false, mapError: false, tileError: false, mapZoom: 12, mapMaxZoom: 17,
     get mapActive() { return this.mode === 'topo' || this.mode === 'satellite'; },
     init() {
@@ -16,17 +52,56 @@ export function createGpxExplorer(loadMap = () => import('./gpx-map.js')) {
       this.$nextTick(() => {
         if (destroyed) return;
         scene = JSON.parse(this.$refs.sceneData.textContent);
+        this.profilePoints = (scene.routes ?? []).flat();
+        this.profileDistance = scene.distance ?? this.profilePoints.at(-1)?.[3] ?? 0;
+        this.selectedPoint = this.profilePoints[0] ?? null;
         providers = this.$refs.mapData ? JSON.parse(this.$refs.mapData.textContent) : null;
         this.mode = providers?.topo && scene.geo?.length ? 'topo' : (scene.minimum === null ? '2d' : '3d');
-        this.$watch('mode', () => this.$nextTick(() => this.syncMap()));
+        this.$watch('mode', () => this.$nextTick(() => { this.syncMap(); this.syncSatellite(); }));
         for (const key of ['mode', 'zoom', 'yaw', 'pitch', 'exaggeration']) this.$watch(key, () => this.$nextTick(() => this.draw()));
-        observer = new ResizeObserver(() => { this.draw(); if (this.mapActive) mapView?.resize(); });
+        observer = new ResizeObserver(() => { this.draw(); if (this.mapActive) mapView?.resize(); if (this.satelliteActive) satelliteView?.resize(); });
         observer.observe(this.$refs.sceneCanvas);
         if (this.$refs.mapViewport) observer.observe(this.$refs.mapViewport);
+        if (this.$refs.satelliteViewport) observer.observe(this.$refs.satelliteViewport);
         this.$nextTick(() => { this.draw(); this.syncMap(); });
       });
     },
-    destroy() { destroyed = true; observer?.disconnect(); cancelAnimationFrame(frame); mapView?.destroy(); },
+    destroy() { destroyed = true; observer?.disconnect(); cancelAnimationFrame(frame); mapView?.destroy(); satelliteGeneration++; satelliteView?.destroy(); },
+    async syncSatellite() {
+      if (destroyed) return;
+      if (!this.satelliteActive) {
+        satelliteGeneration++; satelliteView?.destroy(); satelliteView = null;
+        satellitePromise = null; this.satelliteLoading = false; return;
+      }
+      if (satelliteView) { satelliteView.resize(); return; }
+      if (satellitePromise || !providers?.terrain || !scene.geo?.length) return;
+      const generation = ++satelliteGeneration;
+      this.satelliteLoading = true; this.satelliteError = false;
+      try {
+        satellitePromise = loadSatellite();
+        const module = await satellitePromise;
+        if (destroyed || generation !== satelliteGeneration || !this.satelliteActive) return;
+        const pendingView = module.createSatellite3d(this.$refs.satelliteViewport, scene.geo, providers, {
+          isActive: () => !destroyed && generation === satelliteGeneration && this.satelliteActive,
+          onReady: () => { if (!destroyed && generation === satelliteGeneration) this.satelliteLoading = false; },
+          onError: () => { if (!destroyed && generation === satelliteGeneration) { this.satelliteError = true; this.satelliteLoading = false; } },
+          onZoom: value => { if (!destroyed && generation === satelliteGeneration) this.satelliteZoom = value; },
+        });
+        // The factory may be asynchronous while MapLibre's chunk and CSS load.
+        const view = await pendingView;
+        if (!view) return;
+        if (destroyed || generation !== satelliteGeneration || !this.satelliteActive) { view.destroy(); return; }
+        satelliteView = view;
+        if (this.selectedPoint?.length >= 6) satelliteView.selectPoint([this.selectedPoint[4], this.selectedPoint[5]]);
+      } catch {
+        if (!destroyed && generation === satelliteGeneration) { this.satelliteError = true; this.satelliteLoading = false; satelliteView = null; }
+      } finally {
+        if (generation === satelliteGeneration) satellitePromise = null;
+      }
+    },
+    retrySatellite() { satelliteGeneration++; satelliteView?.destroy(); satelliteView = null; satellitePromise = null; this.syncSatellite(); },
+    rotateSatellite(direction) { satelliteView?.rotate(direction); },
+    tiltSatellite(direction) { satelliteView?.tilt(direction); },
     async syncMap() {
       if (destroyed) return;
       if (!this.mapActive) { mapView?.suspend(); return; }
@@ -49,6 +124,7 @@ export function createGpxExplorer(loadMap = () => import('./gpx-map.js')) {
           // The Alpine root may have been removed while the dynamic chunk was loading.
           if (destroyed) { view.destroy(); return; }
           mapView = view;
+          if (this.selectedPoint?.length >= 6) mapView.selectPoint?.([this.selectedPoint[4], this.selectedPoint[5]]);
         }
         if (this.mapActive) { this.mapMaxZoom = providers[this.mode].max_zoom; mapView.setBase(this.mode); }
         else mapView.suspend();
@@ -60,11 +136,13 @@ export function createGpxExplorer(loadMap = () => import('./gpx-map.js')) {
       }
     },
     zoomBy(direction) {
-      if (this.mapActive) mapView?.zoomBy(direction);
+      if (this.satelliteActive) satelliteView?.zoomBy(direction);
+      else if (this.mapActive) mapView?.zoomBy(direction);
       else this.zoom = Math.max(1, Math.min(4, this.zoom + direction * 0.5));
     },
     retryMap() { this.tileError = false; if (mapView) mapView.retry(); else this.syncMap(); },
     reset() {
+      if (this.satelliteActive) { satelliteView?.fit(); return; }
       if (this.mapActive) { mapView?.fit(); return; }
       this.zoom = 1; this.yaw = -0.6; this.pitch = 0.6; this.exaggeration = 2;
       this.$refs.routeViewport.scrollTo({ top: 0, left: 0 });
@@ -156,6 +234,12 @@ export function createGpxExplorer(loadMap = () => import('./gpx-map.js')) {
             const [x,y]=transform(point); context.beginPath(); context.arc(x,y,5,0,Math.PI*2); context.fillStyle=index?'#e6c47f':'#64e5bd'; context.fill(); context.strokeStyle='#0c282b';context.lineWidth=2;context.stroke();
           });
         }
+        if (this.selectedPoint) {
+          const [x, y] = transform(this.selectedPoint);
+          context.beginPath(); context.arc(x, y, 9, 0, Math.PI * 2);
+          context.fillStyle = '#fff'; context.fill(); context.strokeStyle = '#e26938'; context.lineWidth = 4; context.stroke();
+        }
+
       });
     },
   };

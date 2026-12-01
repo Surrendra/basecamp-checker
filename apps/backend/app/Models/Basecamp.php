@@ -84,6 +84,11 @@ class Basecamp extends Model
         return $this->hasOne(BasecampSetting::class, 'basecamp_id');
     }
 
+    public function carouselImages(): HasMany
+    {
+        return $this->hasMany(BasecampCarouselImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function photos(): HasMany
     {
         return $this->hasMany(BasecampPhoto::class)->orderBy('sort_order')->orderBy('id');

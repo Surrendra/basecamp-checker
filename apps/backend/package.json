@@ -20,6 +20,7 @@
     "dropzone": "6.3.5",
     "jquery": "3.7.1",
     "leaflet": "1.9.4",
+    "maplibre-gl": "^6.20.0",
     "select2": "4.1.1"
   }
 }

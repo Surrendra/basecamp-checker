@@ -10,6 +10,13 @@ use Illuminate\Http\Request;
 
 class BasecampController extends Controller
 {
+    public function carouselImage(Request $request, PublicBasecamp $service, GalleryImage $images, int $photo)
+    {
+        $camp = $service->resolve($request);
+
+        return $images->response($camp->carouselImages()->where('is_active', true)->findOrFail($photo));
+    }
+
     public function photo(Request $request, PublicBasecamp $service, GalleryImage $images, int $photo)
     {
         $camp = $service->resolve($request);

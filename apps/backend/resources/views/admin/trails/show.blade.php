@@ -22,13 +22,14 @@
                 <div class="gpx-view-switch" role="group" aria-label="{{ __('trails.gpx_view_mode') }}">
                     <button type="button" :class="{ 'is-active': mode === 'topo' }" @click="mode = 'topo'" :aria-pressed="mode === 'topo'">{{ __('trails.gpx_topo') }}</button>
                     <button type="button" :class="{ 'is-active': mode === 'satellite' }" @click="mode = 'satellite'" :aria-pressed="mode === 'satellite'">{{ __('trails.gpx_satellite') }}</button>
+                    <button type="button" :class="{ 'is-active': satelliteActive }" @click="mode = 'satellite3d'" :aria-pressed="satelliteActive">{{ __('trails.gpx_satellite_3d') }}</button>
                     <button type="button" :class="{ 'is-active': mode === '3d' }" @click="mode = '3d'" :aria-pressed="mode === '3d'" @disabled($gpx['elevation']['readings'] === 0)>{{ __('trails.gpx_3d') }}</button>
                     <button type="button" :class="{ 'is-active': mode === '2d' }" @click="mode = '2d'" :aria-pressed="mode === '2d'">{{ __('trails.gpx_2d') }}</button>
                 </div>
                 <div class="flex items-center gap-1">
-                    <button type="button" class="gpx-control" @click="zoomBy(-1)" :disabled="mapActive ? mapLoading || mapError || mapZoom <= 2 : zoom <= 1" aria-label="{{ __('trails.gpx_zoom_out') }}">−</button>
-                    <span class="w-14 text-center text-xs font-semibold tabular-nums" x-text="mapActive ? 'Z ' + mapZoom : Math.round(zoom * 100) + '%'">100%</span>
-                    <button type="button" class="gpx-control" @click="zoomBy(1)" :disabled="mapActive ? mapLoading || mapError || mapZoom >= mapMaxZoom : zoom >= 4" aria-label="{{ __('trails.gpx_zoom_in') }}">+</button>
+                    <button type="button" class="gpx-control" @click="zoomBy(-1)" :disabled="satelliteActive ? satelliteLoading || satelliteError || satelliteZoom <= 2 : (mapActive ? mapLoading || mapError || mapZoom <= 2 : zoom <= 1)" aria-label="{{ __('trails.gpx_zoom_out') }}">−</button>
+                    <span class="w-14 text-center text-xs font-semibold tabular-nums" x-text="satelliteActive ? 'Z ' + satelliteZoom.toFixed(1) : (mapActive ? 'Z ' + mapZoom : Math.round(zoom * 100) + '%')">100%</span>
+                    <button type="button" class="gpx-control" @click="zoomBy(1)" :disabled="satelliteActive ? satelliteLoading || satelliteError || satelliteZoom >= {{ config('trails.maps.satellite.max_zoom') }} : (mapActive ? mapLoading || mapError || mapZoom >= mapMaxZoom : zoom >= 4)" aria-label="{{ __('trails.gpx_zoom_in') }}">+</button>
                     <span class="mx-2 h-5 w-px bg-line"></span>
                     <button type="button" class="gpx-control gpx-fit" @click="reset()">{{ __('trails.gpx_reset') }}</button>
                 </div>
@@ -37,6 +38,16 @@
                 <div class="gpx-map-stage" x-show="mapActive" x-cloak>
                     <div x-ref="mapViewport" class="gpx-map-viewport" role="region" aria-label="{{ __('trails.gpx_map_label') }}"></div>
                     <div class="gpx-map-status" x-show="mapLoading" x-cloak role="status">{{ __('trails.gpx_map_loading') }}</div>
+                </div>
+                <div class="gpx-map-stage" x-show="satelliteActive" x-cloak>
+                    <div x-ref="satelliteViewport" class="gpx-map-viewport" role="region" aria-label="{{ __('trails.gpx_satellite_3d') }}"></div>
+                    <div class="gpx-map-status" x-show="satelliteLoading" role="status">{{ __('trails.gpx_map_loading') }}</div>
+                    <div class="absolute bottom-14 left-3 z-10 flex gap-1 rounded-xl bg-white/90 p-1">
+                        <button type="button" class="gpx-control" @click="rotateSatellite(-1)" :disabled="satelliteLoading || satelliteError" aria-label="{{ __('trails.gpx_rotate_left') }}">↶</button>
+                        <button type="button" class="gpx-control" @click="rotateSatellite(1)" :disabled="satelliteLoading || satelliteError" aria-label="{{ __('trails.gpx_rotate_right') }}">↷</button>
+                        <button type="button" class="gpx-control" @click="tiltSatellite(1)" :disabled="satelliteLoading || satelliteError" aria-label="{{ __('trails.gpx_tilt_up') }}">↑</button>
+                        <button type="button" class="gpx-control" @click="tiltSatellite(-1)" :disabled="satelliteLoading || satelliteError" aria-label="{{ __('trails.gpx_tilt_down') }}">↓</button>
+                    </div>
                 </div>
                 <div class="gpx-3d-stage" x-show="mode === '3d'" x-cloak>
                     <canvas x-ref="sceneCanvas" class="gpx-3d-canvas" tabindex="0" role="img" aria-label="{{ __('trails.gpx_3d_controls') }}"
@@ -91,6 +102,11 @@
             <span>{{ __('trails.gpx_map_error') }}</span>
             <div class="flex flex-wrap gap-2"><button type="button" class="secondary" @click="retryMap()">{{ __('trails.gpx_map_retry') }}</button><button type="button" class="secondary" @click="mode = '2d'">{{ __('trails.gpx_2d') }}</button></div>
         </div>
+        <div class="gpx-map-notice" x-show="satelliteActive && satelliteError" x-cloak role="status">
+            <span>{{ __('trails.gpx_satellite_3d_error') }}</span>
+            <div class="flex flex-wrap gap-2"><button type="button" class="secondary" @click="retrySatellite()">{{ __('trails.gpx_map_retry') }}</button><button type="button" class="secondary" @click="mode = 'satellite'">{{ __('trails.gpx_satellite') }}</button></div>
+        </div>
+        <p class="mt-3 text-xs text-sage" x-show="satelliteActive" x-cloak>{{ __('trails.gpx_satellite_3d_hint') }}</p>
         <p class="mt-3 text-xs text-sage" x-show="mapActive">{{ __('trails.gpx_map_hint') }}</p>
         <div class="gpx-elevation-stats">
             @foreach (['gain' => 'gpx_gain', 'loss' => 'gpx_loss', 'minimum' => 'gpx_minimum', 'maximum' => 'gpx_maximum'] as $metric => $label)
@@ -103,7 +119,17 @@
         @if ($gpx['elevation']['readings'] > 0)
             <div class="gpx-profile">
                 <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold">{{ __('trails.gpx_profile') }}</h3><span class="text-xs text-sage">{{ __('trails.gpx_coverage', ['count' => $gpx['elevation']['readings'], 'total' => $gpx['count']]) }}</span></div>
-                <svg viewBox="0 0 960 190" class="w-full" role="img" aria-label="{{ __('trails.gpx_profile') }}">
+                <div class="mb-3 flex flex-wrap gap-5 text-sm tabular-nums" x-show="selectedPoint" x-cloak>
+                    <span>{{ __('trails.distance_km') }}: <strong x-text="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km'"></strong></span>
+                    <span>{{ __('trails.gpx_selected_elevation') }}: <strong x-text="(selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"></strong></span>
+                </div>
+                <p id="gpx-profile-help" class="mb-2 text-xs text-sage">{{ __('trails.gpx_profile_interaction') }}</p>
+                <svg viewBox="0 0 960 190" class="w-full cursor-ew-resize touch-none" role="slider" tabindex="0"
+                    aria-label="{{ __('trails.gpx_profile') }}" aria-describedby="gpx-profile-help" aria-valuemin="0"
+                    :aria-valuemax="profileDistance" :aria-valuenow="selectedPoint?.[3] ?? 0"
+                    :aria-valuetext="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km, ' + (selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"
+                    @pointerdown="profileDown($event)" @pointermove="profileMove($event)" @pointerup="profileUp()"
+                    @pointercancel="profileUp()" @lostpointercapture="profileUp()" @keydown="profileKey($event)">
                     <defs><linearGradient id="gpx-profile-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16835d" stop-opacity="0.25"/><stop offset="1" stop-color="#16835d" stop-opacity="0.02"/></linearGradient></defs>
                     @foreach ([35, 95, 155] as $y)<path d="M45 {{ $y }} H915" stroke="#e4eae3" stroke-dasharray="4 6"/>@endforeach
                     @foreach ($gpx['elevation']['profiles'] as $profile)
@@ -114,6 +140,10 @@
                         <polyline points="{{ $profile }}" fill="none" stroke="#16835d" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
                         <circle cx="{{ $profileFirst[0] }}" cy="{{ $profileFirst[1] }}" r="2.5" fill="#16835d"/>
                     @endforeach
+                    <g x-show="selectedPoint" x-cloak pointer-events="none">
+                        <path :d="'M' + profileX + ' 30 V155'" stroke="#e26938" stroke-dasharray="4 4"/>
+                        <circle :cx="profileX" :cy="profileY" r="7" fill="white" stroke="#e26938" stroke-width="3"/>
+                    </g>
                     <g fill="#64766a" font-size="12"><text x="45" y="20">{{ number_format($gpx['elevation']['maximum'], 1) }} m</text><text x="45" y="178">0 km</text><text x="915" y="178" text-anchor="end">{{ number_format($gpx['elevation']['distance_km'], 2) }} km</text><text x="915" y="20" text-anchor="end">{{ __('trails.gpx_low') }} {{ number_format($gpx['elevation']['minimum'], 1) }} m</text></g>
                 </svg>
                 <p class="mt-2 text-xs text-sage">{{ __('trails.gpx_elevation_method') }}</p>

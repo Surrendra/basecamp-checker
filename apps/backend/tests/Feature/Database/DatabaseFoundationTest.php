@@ -57,7 +57,7 @@ class DatabaseFoundationTest extends TestCase
     public function test_all_entity_factories_and_typed_relationships_resolve_without_queries(): void
     {
         $models = glob(app_path('Models/*.php'));
-        $this->assertCount(36, $models);
+        $this->assertCount(37, $models);
         foreach ($models as $file) {
             $class = 'App\\Models\\'.basename($file, '.php');
             /** @var Model $model */
@@ -116,8 +116,9 @@ class DatabaseFoundationTest extends TestCase
             }
         });
         $sql = implode("\n", array_column($queries, 'query'));
-        $this->assertSame(38, substr_count(strtolower($sql), 'create table'));
+        $this->assertSame(39, substr_count(strtolower($sql), 'create table'));
         $this->assertStringContainsString('basecamp_photos_basecamp_id_foreign', $sql);
+        $this->assertStringContainsString('basecamp_carousel_images_basecamp_id_foreign', $sql);
         $this->assertStringContainsString('assignment_custodian_reservation_fk', $sql);
         $this->assertStringContainsString('reservations_trail_basecamp_fk', $sql);
         $this->assertStringContainsString('record_ownership', $sql);

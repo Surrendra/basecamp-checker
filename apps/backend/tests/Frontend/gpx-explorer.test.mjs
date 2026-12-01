@@ -63,3 +63,22 @@ test('viewer waits for child refs and draws finite 3D geometry, then cleans up',
     Object.assign(globalThis, previous);
   }
 });
+
+test('profile selection snaps to real readings, clamps endpoints and supports keyboard', () => {
+  const view = createGpxExplorer(); view.draw = () => {};
+  const points = [[0, 0, 100, 0], [1, 1, 250, 400], [2, 2, 180, 1000]];
+  view.profilePoints = points; view.profileDistance = 1000; view.selectedPoint = points[0];
+  const svg = {
+    getScreenCTM: () => ({ inverse: () => ({}) }),
+    createSVGPoint() { return { x: 0, matrixTransform() { return { x: this.x }; } }; },
+    setPointerCapture(id) { assert.equal(id, 7); },
+  };
+  const event = x => ({ currentTarget: svg, clientX: x, clientY: 0, button: 0, pointerId: 7, preventDefault() {} });
+  view.profileDown(event(45 + 870 * .45)); assert.equal(view.selectedPoint, points[1]);
+  view.profileMove(event(2000)); assert.equal(view.selectedPoint, points[2]);
+  view.profileUp(); view.profileMove(event(0)); assert.equal(view.selectedPoint, points[2]);
+  view.profileKey({ key: 'Home', preventDefault() {} }); assert.equal(view.selectedPoint, points[0]);
+  view.profileKey({ key: 'ArrowLeft', preventDefault() {} }); assert.equal(view.selectedPoint, points[0]);
+  view.profileKey({ key: 'ArrowRight', preventDefault() {} }); assert.equal(view.selectedPoint, points[1]);
+  view.profileDown(event(-100)); assert.equal(view.selectedPoint, points[0]);
+});

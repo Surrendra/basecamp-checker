@@ -34,6 +34,7 @@ function leafletStub() {
   return { L, map, tiles, shapes, points, get fit() { return lastFit; }, get removed() { return removed; } };
 }
 const providers = {
+  terrain: { url: 'https://terrain.test/{z}/{x}/{y}', max_zoom: 15 },
   topo: { url: 'https://example.test/topo/{z}/{x}/{y}', max_zoom: 17, attribution: 'Topo credit' },
   satellite: { url: 'https://example.test/satellite/{z}/{y}/{x}', max_zoom: 19, attribution: 'Satellite credit' },
 };
@@ -63,13 +64,13 @@ test('maps fit actual geographic segments and switch a single attributed basemap
   view.destroy(); assert.equal(stub.removed, true);
 });
 
-function explorerHarness(loadMap) {
+function explorerHarness(loadMap, loadSatellite) {
   const queue = [];
   const previous = { requestAnimationFrame: globalThis.requestAnimationFrame, cancelAnimationFrame: globalThis.cancelAnimationFrame, ResizeObserver: globalThis.ResizeObserver };
   globalThis.requestAnimationFrame = callback => { callback(); return 1; };
   globalThis.cancelAnimationFrame = () => {};
   globalThis.ResizeObserver = class { observe() {} disconnect() {} };
-  const view = createGpxExplorer(loadMap);
+  const view = createGpxExplorer(loadMap, loadSatellite);
   view.$nextTick = callback => queue.push(callback); view.$watch = () => {};
   view.$refs = {
     sceneData: { textContent: JSON.stringify({ minimum: null, geo: [[[-8, 115]]] }) },
@@ -108,4 +109,18 @@ test('late dynamic imports do not create a map after component teardown', async 
   const harness = explorerHarness(() => new Promise(done => { resolve = done; }));
   harness.cleanup(); resolve({ createGpxMap() { creations++; } }); await turn();
   assert.equal(creations, 0);
+});
+
+
+test('satellite 3D ignores stale imports when switching away', async () => {
+  let resolve, creations = 0;
+  const harness = explorerHarness(() => Promise.reject(new Error('offline')), () => new Promise(done => { resolve = done; }));
+  try {
+    harness.view.mode = 'satellite3d';
+    const pending = harness.view.syncSatellite();
+    harness.view.mode = '2d'; await harness.view.syncSatellite();
+    resolve({ createSatellite3d() { creations++; } }); await pending;
+    assert.equal(creations, 0);
+    assert.equal(harness.view.satelliteLoading, false);
+  } finally { harness.cleanup(); }
 });

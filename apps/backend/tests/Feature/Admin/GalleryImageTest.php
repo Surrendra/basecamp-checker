@@ -24,6 +24,37 @@ class GalleryImageTest extends TestCase
         $this->assertSame(1000, $image['height']);
     }
 
+    public function test_carousel_accepts_ten_megabytes_but_rejects_larger_images(): void
+    {
+        Storage::fake('local');
+        $file = UploadedFile::fake()->image('slide.jpg', 80, 60);
+        $bytes = file_get_contents($file->getRealPath());
+        $atLimit = UploadedFile::fake()->createWithContent('slide.jpg', str_pad($bytes, 10 * 1024 * 1024, 'x'));
+        $image = app(GalleryImage::class)->upload($atLimit, 42, true);
+        Storage::disk('local')->assertExists($image['path']);
+        foreach ([[$atLimit, false], [UploadedFile::fake()->createWithContent('large.jpg', str_pad($bytes, 10 * 1024 * 1024 + 1, 'x')), true]] as [$input, $carousel]) {
+            try {
+                app(GalleryImage::class)->upload($input, 42, $carousel);
+                $this->fail('Oversized image accepted.');
+            } catch (ValidationException $exception) {
+                $this->assertArrayHasKey('photos', $exception->errors());
+            }
+        }
+    }
+
+    public function test_carousel_accepts_24_megapixel_photo_and_downsizes_it(): void
+    {
+        Storage::fake('local');
+        $input = UploadedFile::fake()->image('landscape.jpg', 6000, 4000);
+        $image = app(GalleryImage::class)->upload($input, 42, true);
+        $this->assertSame(2000, $image['width']);
+        $this->assertSame(1333, $image['height']);
+        $this->assertSame([2000, 1333], array_slice(getimagesizefromstring(Storage::disk('local')->get($image['path'])), 0, 2));
+        $oversized = UploadedFile::fake()->image('too-many-pixels.jpg', 6000, 4001);
+        $this->expectException(ValidationException::class);
+        app(GalleryImage::class)->upload($oversized, 42, true);
+    }
+
     public function test_invalid_svg_and_excess_dimensions_are_rejected_without_writing_files(): void
     {
         Storage::fake('local');

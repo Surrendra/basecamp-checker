@@ -83,6 +83,9 @@ class TrailGpxTest extends TestCase
         $this->assertEqualsWithDelta(0.33, $elevation['distance_km'], 0.01);
         $this->assertCount(1, $elevation['profiles']);
         $this->assertCount(1, $preview['scene']['routes']);
+        $lastPoint = $preview['scene']['routes'][0][3];
+        $this->assertSame([0.0, 0.003], array_slice($lastPoint, 4));
+        $this->assertSame($lastPoint[3], $preview['scene']['distance']);
     }
 
     public function test_elevation_does_not_bridge_missing_readings_or_separate_segments(): void

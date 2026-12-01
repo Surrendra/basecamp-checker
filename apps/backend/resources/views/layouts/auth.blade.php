@@ -9,6 +9,9 @@
 </head>
 
 <body>
+    @hasSection('login_page')
+        @yield('login_page')
+    @else
     <main class="mx-auto max-w-md px-4 py-12 sm:py-20">
         <a href="/" class="mb-9 flex items-center justify-center gap-3 text-lg font-semibold text-forest">
             <span class="rounded-xl bg-forest p-3 text-white"><x-admin.icon name="mountain" /></span>
@@ -23,6 +26,7 @@
         </section>
         <p class="mt-6 text-center text-xs text-sage">{{ __('common.tagline') }}</p>
     </main>
+    @endif
 </body>
 
 </html>

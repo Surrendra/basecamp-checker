@@ -31,7 +31,7 @@ export function createGalleryUploader(settings, dependencies = {}) {
         const component = this;
         dz = new Dropzone(this.$refs.dropzone, {
           url: target.href, method: "post", paramName: "photos", uploadMultiple: true,
-          parallelUploads: 3, maxFiles: Math.min(3, 20 - this.count), maxFilesize: 2,
+          parallelUploads: 3, maxFiles: Math.min(3, 20 - this.count), maxFilesize: settings.maxFileSizeMb ?? 2,
           acceptedFiles: "image/jpeg,image/png,image/webp", autoProcessQueue: false,
           autoQueue: false, addRemoveLinks: false, timeout: 120000, withCredentials: true,
           clickable: this.$refs.choose, previewsContainer: this.$refs.previews,

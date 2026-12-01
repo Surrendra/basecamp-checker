@@ -3,7 +3,7 @@
 Laravel administration and REST API foundation. Follow the [root setup guide](../../README.md).
 
 - `composer install` installs PHP dependencies.
-- `php artisan serve` starts Laravel after local environment setup.
+- `pnpm serve:backend` from the repository root starts Laravel with the project upload limits (10 MB per file, 32 MB per request), preserving existing PHP extensions. Restart the server after changing these limits. External PHP-FPM/web servers must configure matching limits.
 - `pnpm dev` starts Vite; `pnpm build` builds Blade/Alpine/Tailwind assets.
 - `composer test` and `vendor/bin/pint --test` run checks.
 

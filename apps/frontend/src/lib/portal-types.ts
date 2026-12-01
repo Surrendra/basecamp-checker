@@ -2,6 +2,7 @@ export type Trail = { id: number; code: string; name: string; description: strin
 export type Closure = { trail_id: number; trail_name: string; starts_at: string; ends_at: string; reason: string };
 export type MapProviders = Record<"topo" | "satellite", {url:string;max_zoom:number;attribution:string;logo_url?:string;logo_link?:string}>;
 export type Profile = {
+  carousel: GalleryPhoto[];
   gallery: GalleryPhoto[];
   map_providers: MapProviders;
   basecamp: { name: string; subdomain: string; description: string | null; address: string | null; phone: string | null; latitude: string | null; longitude: string | null; primary_color: string; mountain: { name: string; elevation_meters: string | null } };

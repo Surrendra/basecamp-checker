@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'workspace_label' => 'Administration workspace',
+    'story_title' => 'A better start to every adventure.',
+    'story_description' => 'Manage basecamps, trails, and reservations in one workspace. Stay organized, from preparation to the journey ahead.',
+    'login_heading' => 'Welcome back.',
+    'login_description' => 'Sign in to your account to manage basecamp operations.',
+    'staff_access' => 'For authorized administrators and staff.',
+
     'email' => 'Email address',
     'password' => 'Password',
     'confirm_password' => 'Confirm password',

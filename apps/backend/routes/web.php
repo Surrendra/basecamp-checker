@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BasecampCarouselController;
 use App\Http\Controllers\Admin\BasecampGalleryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MasterDataController;
@@ -33,6 +34,12 @@ Route::post('/logout', [SessionController::class, 'destroy'])->middleware('auth'
 Route::middleware(['auth', 'auth.session', EnsureActiveAdministrator::class])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->middleware('can:dashboard.view')->name('dashboard');
     Route::prefix('admin')->name('admin.')->group(function (): void {
+        Route::get('carousels', [BasecampCarouselController::class, 'basecamps'])->name('carousels.index');
+        Route::get('basecamps/{basecamp}/carousel', [BasecampCarouselController::class, 'index'])->whereNumber('basecamp')->name('basecamps.carousel');
+        Route::post('basecamps/{basecamp}/carousel-images', [BasecampCarouselController::class, 'store'])->whereNumber('basecamp')->middleware('throttle:20,1')->name('basecamps.carousel-images.store');
+        Route::get('basecamps/{basecamp}/carousel-images/{photo}', [BasecampCarouselController::class, 'image'])->whereNumber(['basecamp', 'photo'])->name('basecamps.carousel-images.image');
+        Route::put('basecamps/{basecamp}/carousel-images/{photo}', [BasecampCarouselController::class, 'update'])->whereNumber(['basecamp', 'photo'])->name('basecamps.carousel-images.update');
+        Route::delete('basecamps/{basecamp}/carousel-images/{photo}', [BasecampCarouselController::class, 'destroy'])->whereNumber(['basecamp', 'photo'])->name('basecamps.carousel-images.destroy');
         Route::get('basecamps/{basecamp}/gallery', [BasecampGalleryController::class, 'index'])->whereNumber('basecamp')->name('basecamps.gallery');
         Route::post('basecamps/{basecamp}/photos', [BasecampGalleryController::class, 'store'])->whereNumber('basecamp')->middleware('throttle:20,1')->name('basecamps.photos.store');
         Route::get('basecamps/{basecamp}/photos/{photo}', [BasecampGalleryController::class, 'image'])->whereNumber(['basecamp', 'photo'])->name('basecamps.photos.image');

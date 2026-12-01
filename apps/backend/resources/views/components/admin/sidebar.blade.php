@@ -18,57 +18,23 @@
         </button>
     </div>
     <nav class="flex-1 space-y-6 overflow-y-auto px-4 py-6" aria-label="{{ __('navigation.main') }}">
-        @can('dashboard.view')
-            <div>
-                <p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">
-                    {{ __('navigation.workspace') }}</p>
-                <x-admin.nav-item :href="route('dashboard')" :label="__('navigation.dashboard')" icon="dashboard" :active="request()->routeIs('dashboard')" />
-            </div>
-        @endcan
-        @canany(['mountains.view', 'basecamps.view'])
-            <div>
-                <p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">{{ __('master.master_data') }}</p>
-                <div class="space-y-1">
-                    @can('mountains.view')
-                        <x-admin.nav-item :href="route('admin.mountains.index')" :label="__('master.mountains')" icon="mountain" :active="request()->routeIs('admin.mountains.*')" />
-                    @endcan
-                    @can('basecamps.view')
-                        <x-admin.nav-item :href="route('admin.basecamps.index')" :label="__('master.basecamps')" icon="camp" :active="request()->routeIs('admin.basecamps.*')" />
-                    @endcan
+        @foreach (config('admin-navigation') as $group)
+            @canany(array_column($group['items'], 'permission'))
+                <div>
+                    <p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">
+                        {{ __($group['label']) }}
+                    </p>
+                    <div class="space-y-1">
+                        @foreach ($group['items'] as $item)
+                            @can($item['permission'])
+                                <x-admin.nav-item :href="route($item['route'])" :label="__($item['label'])"
+                                    :icon="$item['icon']" :active="request()->routeIs(...(array) $item['active'])" />
+                            @endcan
+                        @endforeach
+                    </div>
                 </div>
-            </div>
-        @endcanany
-        @canany(['trails.view', 'trail_quotas.view', 'trail_closures.view'])
-        <div><p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">{{ __('trails.trails') }}</p><div class="space-y-1">
-        @foreach (['trails','trail_quotas','trail_closures'] as $module)
-        @can($module.'.view')<x-admin.nav-item :href="route('admin.'.$module.'.index')" :label="__('trails.'.$module)" icon="mountain" :active="request()->routeIs('admin.'.$module.'.*')" />@endcan
+            @endcanany
         @endforeach
-        </div></div>
-        @endcanany
-        @can('reservations.view')
-        <div><p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">{{ __('reservations.operations') }}</p><x-admin.nav-item :href="route('admin.reservations.index')" :label="__('reservations.title')" icon="assignment" :active="request()->routeIs('admin.reservations.*')" /></div>
-        @endcan
-        @canany(['users.view', 'roles.view', 'permissions.view', 'basecamp_staff.view'])
-            <div>
-                <p class="sidebar-group-title mb-3 px-3 text-[11px] font-semibold uppercase tracking-widest text-sage">
-                    {{ __('navigation.people_access') }}
-                </p>
-                <div class="space-y-1">
-                    @can('users.view')
-                        <x-admin.nav-item :href="route('admin.users.index')" :label="__('navigation.users')" icon="users" :active="request()->routeIs('admin.users.*')" />
-                    @endcan
-                    @can('roles.view')
-                        <x-admin.nav-item :href="route('admin.roles.index')" :label="__('navigation.roles')" icon="shield" :active="request()->routeIs('admin.roles.*')" />
-                    @endcan
-                    @can('permissions.view')
-                        <x-admin.nav-item :href="route('admin.permissions.index')" :label="__('navigation.permissions')" icon="key" :active="request()->routeIs('admin.permissions.*')" />
-                    @endcan
-                    @can('basecamp_staff.view')
-                        <x-admin.nav-item :href="route('admin.staff-assignments.index')" :label="__('navigation.assignments')" icon="assignment" :active="request()->routeIs('admin.staff-assignments.*')" />
-                    @endcan
-                </div>
-            </div>
-        @endcanany
     </nav>
     <div class="sidebar-footer border-t border-line p-4">
         <div class="sidebar-profile flex items-center gap-3 px-2 py-3">

@@ -4,7 +4,7 @@
     <x-admin.page-header :title="$record->name" :description="__('master.'.$resource)">
         <x-slot:actions>
             <a class="secondary" href="{{ route('admin.'.$resource.'.index') }}">{{ __('common.back') }}</a>
-            @if ($resource === 'basecamps')<a class="secondary" href="{{ route('admin.basecamps.gallery', $record->id) }}">{{ __('gallery.title') }}</a>@endif
+            @if ($resource === 'basecamps')<a class="secondary" href="{{ route('admin.basecamps.gallery', $record->id) }}">{{ __('gallery.title') }}</a><a class="secondary" href="{{ route('admin.basecamps.carousel', $record->id) }}">{{ __('carousel.title') }}</a>@endif
             @can('update', $record)<a class="button" href="{{ route('admin.'.$resource.'.edit', $record->id) }}">{{ __('common.edit') }}</a>@endcan
         </x-slot:actions>
     </x-admin.page-header>

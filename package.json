@@ -9,7 +9,7 @@
   "scripts": {
     "dev:backend": "pnpm --filter @basecamp/backend dev",
     "dev:frontend": "pnpm --filter @basecamp/frontend dev",
-    "serve:backend": "cd apps/backend && php artisan serve --host=127.0.0.1 --port=8000",
+    "serve:backend": "sh scripts/serve-backend.sh",
     "build": "pnpm -r build",
     "build:backend": "pnpm --filter @basecamp/backend build",
     "build:frontend": "pnpm --filter @basecamp/frontend build",

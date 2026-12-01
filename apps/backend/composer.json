@@ -37,7 +37,7 @@
   "scripts": {
     "dev": [
       "Composer\\Config::disableProcessTimeout",
-      "@php artisan serve --host=127.0.0.1 --port=8000"
+      "sh ../../scripts/serve-backend.sh"
     ],
     "test": [
       "@php artisan config:clear --ansi @no_additional_args",

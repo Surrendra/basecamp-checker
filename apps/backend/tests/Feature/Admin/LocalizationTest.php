@@ -92,7 +92,7 @@ class LocalizationTest extends TestCase
     public function test_catalog_keys_match_and_static_translation_references_exist_in_both_languages(): void
     {
         $files = glob(lang_path('en/*.php'));
-        $this->assertCount(16, $files);
+        $this->assertCount(17, $files);
         foreach ($files as $file) {
             $other = lang_path('id/'.basename($file));
             $this->assertFileExists($other);

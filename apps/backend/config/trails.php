@@ -2,8 +2,13 @@
 
 return [
     'timezone' => 'Asia/Makassar',
-    // Server-owned tile providers. Browser requests only the selected basemap.
+    // Server-owned providers; Satellite 3D also loads elevation tiles.
     'maps' => [
+        'terrain' => [
+            'url' => 'https://elevation-tiles-prod.s3.amazonaws.com/terrarium/{z}/{x}/{y}.png',
+            'max_zoom' => 15,
+            'attribution' => 'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> | <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Elevation data sources</a>',
+        ],
         'topo' => [
             'url' => 'https://tile.opentopomap.org/{z}/{x}/{y}.png',
             'max_zoom' => 17,
