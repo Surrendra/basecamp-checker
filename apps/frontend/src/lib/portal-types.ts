@@ -1,6 +1,6 @@
 export type Trail = { id: number; code: string; name: string; description: string | null; distance_km: string | null; has_gpx: boolean };
 export type Closure = { trail_id: number; trail_name: string; starts_at: string; ends_at: string; reason: string };
-export type MapProviders = Record<"topo" | "satellite", {url:string;max_zoom:number;attribution:string;logo_url?:string;logo_link?:string}>;
+export type MapProviders = Record<"topo" | "satellite", {url:string;max_zoom:number;attribution:string;logo_url?:string;logo_link?:string}> & { terrain?: { url:string; max_zoom:number; attribution:string } };
 export type Profile = {
   carousel: GalleryPhoto[];
   gallery: GalleryPhoto[];

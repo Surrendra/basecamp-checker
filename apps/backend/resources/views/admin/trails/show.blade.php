@@ -93,6 +93,42 @@
                 </div>
                 <div class="gpx-map-caption" x-show="mode === '2d'">{{ __('trails.gpx_diagram') }}</div>
             </div>
+            @if ($gpx['elevation']['readings'] > 0)
+                <div class="gpx-profile">
+                    <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold">{{ __('trails.gpx_profile') }}</h3><span class="text-xs text-sage">{{ __('trails.gpx_coverage', ['count' => $gpx['elevation']['readings'], 'total' => $gpx['count']]) }}</span></div>
+                    <div class="mb-3 flex flex-wrap gap-5 text-sm tabular-nums" x-show="selectedPoint" x-cloak>
+                        <span>{{ __('trails.distance_km') }}: <strong x-text="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km'"></strong></span>
+                        <span>{{ __('trails.gpx_selected_elevation') }}: <strong x-text="(selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"></strong></span>
+                    </div>
+                    <p id="gpx-profile-help" class="mb-2 text-xs text-sage">{{ __('trails.gpx_profile_interaction') }}</p>
+                    <svg viewBox="0 0 960 190" class="w-full cursor-ew-resize touch-none" role="slider" tabindex="0"
+                        aria-label="{{ __('trails.gpx_profile') }}" aria-describedby="gpx-profile-help" aria-valuemin="0"
+                        :aria-valuemax="profileDistance" :aria-valuenow="selectedPoint?.[3] ?? 0"
+                        :aria-valuetext="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km, ' + (selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"
+                        @pointerdown="profileDown($event)" @pointermove="profileMove($event)" @pointerup="profileUp()"
+                        @pointercancel="profileUp()" @lostpointercapture="profileUp()" @keydown="profileKey($event)">
+                        <defs><linearGradient id="gpx-profile-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16835d" stop-opacity="0.25"/><stop offset="1" stop-color="#16835d" stop-opacity="0.02"/></linearGradient></defs>
+                        @foreach ([35, 95, 155] as $y)<path d="M45 {{ $y }} H915" stroke="#e4eae3" stroke-dasharray="4 6"/>@endforeach
+                        @foreach ($gpx['elevation']['profiles'] as $profile)
+                            @php($profilePoints = explode(' ', $profile))
+                            @php($profileFirst = explode(',', $profilePoints[0]))
+                            @php($profileLast = explode(',', $profilePoints[count($profilePoints) - 1]))
+                            <polygon points="{{ $profileFirst[0] }},155 {{ $profile }} {{ $profileLast[0] }},155" fill="url(#gpx-profile-fill)"/>
+                            <polyline points="{{ $profile }}" fill="none" stroke="#16835d" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+                            <circle cx="{{ $profileFirst[0] }}" cy="{{ $profileFirst[1] }}" r="2.5" fill="#16835d"/>
+                        @endforeach
+                        <g x-show="selectedPoint" x-cloak pointer-events="none">
+                            <path :d="'M' + profileX + ' 30 V155'" stroke="#e26938" stroke-dasharray="4 4"/>
+                            <circle :cx="profileX" :cy="profileY" r="7" fill="white" stroke="#e26938" stroke-width="3"/>
+                        </g>
+                        <g fill="#64766a" font-size="12"><text x="45" y="20">{{ number_format($gpx['elevation']['maximum'], 1) }} m</text><text x="45" y="178">0 km</text><text x="915" y="178" text-anchor="end">{{ number_format($gpx['elevation']['distance_km'], 2) }} km</text><text x="915" y="20" text-anchor="end">{{ __('trails.gpx_low') }} {{ number_format($gpx['elevation']['minimum'], 1) }} m</text></g>
+                    </svg>
+                    <p class="mt-2 text-xs text-sage">{{ __('trails.gpx_elevation_method') }}</p>
+                    @if ($gpx['elevation']['partial'])<p class="mt-2 text-sm text-warning">{{ __('trails.gpx_partial_elevation') }}</p>@endif
+                </div>
+            @else
+                <p class="gpx-elevation-notice">{{ __('trails.gpx_no_elevation') }}</p>
+            @endif
             <div class="gpx-footer">
                 <div class="flex flex-wrap items-center gap-5 text-xs font-medium"><span class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-success ring-4 ring-success/10"></span>{{ __('trails.gpx_start') }}</span><span class="flex items-center gap-2"><span class="size-2.5 rounded-full bg-gold ring-4 ring-gold/15"></span>{{ __('trails.gpx_finish') }}</span></div>
                 <span class="text-xs text-sage">{{ __('trails.gpx_explore_hint') }}</span>
@@ -116,42 +152,6 @@
                 </div>
             @endforeach
         </div>
-        @if ($gpx['elevation']['readings'] > 0)
-            <div class="gpx-profile">
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold">{{ __('trails.gpx_profile') }}</h3><span class="text-xs text-sage">{{ __('trails.gpx_coverage', ['count' => $gpx['elevation']['readings'], 'total' => $gpx['count']]) }}</span></div>
-                <div class="mb-3 flex flex-wrap gap-5 text-sm tabular-nums" x-show="selectedPoint" x-cloak>
-                    <span>{{ __('trails.distance_km') }}: <strong x-text="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km'"></strong></span>
-                    <span>{{ __('trails.gpx_selected_elevation') }}: <strong x-text="(selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"></strong></span>
-                </div>
-                <p id="gpx-profile-help" class="mb-2 text-xs text-sage">{{ __('trails.gpx_profile_interaction') }}</p>
-                <svg viewBox="0 0 960 190" class="w-full cursor-ew-resize touch-none" role="slider" tabindex="0"
-                    aria-label="{{ __('trails.gpx_profile') }}" aria-describedby="gpx-profile-help" aria-valuemin="0"
-                    :aria-valuemax="profileDistance" :aria-valuenow="selectedPoint?.[3] ?? 0"
-                    :aria-valuetext="((selectedPoint?.[3] ?? 0) / 1000).toFixed(2) + ' km, ' + (selectedPoint?.[2] ?? 0).toFixed(1) + ' m'"
-                    @pointerdown="profileDown($event)" @pointermove="profileMove($event)" @pointerup="profileUp()"
-                    @pointercancel="profileUp()" @lostpointercapture="profileUp()" @keydown="profileKey($event)">
-                    <defs><linearGradient id="gpx-profile-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#16835d" stop-opacity="0.25"/><stop offset="1" stop-color="#16835d" stop-opacity="0.02"/></linearGradient></defs>
-                    @foreach ([35, 95, 155] as $y)<path d="M45 {{ $y }} H915" stroke="#e4eae3" stroke-dasharray="4 6"/>@endforeach
-                    @foreach ($gpx['elevation']['profiles'] as $profile)
-                        @php($profilePoints = explode(' ', $profile))
-                        @php($profileFirst = explode(',', $profilePoints[0]))
-                        @php($profileLast = explode(',', $profilePoints[count($profilePoints) - 1]))
-                        <polygon points="{{ $profileFirst[0] }},155 {{ $profile }} {{ $profileLast[0] }},155" fill="url(#gpx-profile-fill)"/>
-                        <polyline points="{{ $profile }}" fill="none" stroke="#16835d" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
-                        <circle cx="{{ $profileFirst[0] }}" cy="{{ $profileFirst[1] }}" r="2.5" fill="#16835d"/>
-                    @endforeach
-                    <g x-show="selectedPoint" x-cloak pointer-events="none">
-                        <path :d="'M' + profileX + ' 30 V155'" stroke="#e26938" stroke-dasharray="4 4"/>
-                        <circle :cx="profileX" :cy="profileY" r="7" fill="white" stroke="#e26938" stroke-width="3"/>
-                    </g>
-                    <g fill="#64766a" font-size="12"><text x="45" y="20">{{ number_format($gpx['elevation']['maximum'], 1) }} m</text><text x="45" y="178">0 km</text><text x="915" y="178" text-anchor="end">{{ number_format($gpx['elevation']['distance_km'], 2) }} km</text><text x="915" y="20" text-anchor="end">{{ __('trails.gpx_low') }} {{ number_format($gpx['elevation']['minimum'], 1) }} m</text></g>
-                </svg>
-                <p class="mt-2 text-xs text-sage">{{ __('trails.gpx_elevation_method') }}</p>
-                @if ($gpx['elevation']['partial'])<p class="mt-2 text-sm text-warning">{{ __('trails.gpx_partial_elevation') }}</p>@endif
-            </div>
-        @else
-            <p class="gpx-elevation-notice">{{ __('trails.gpx_no_elevation') }}</p>
-        @endif
         <div class="mt-4 grid gap-3 sm:grid-cols-3">
             @foreach (['gpx_points' => number_format($gpx['count']), 'gpx_segments' => count($gpx['lines']), 'distance_km' => $record->distance_km ?? '—'] as $label => $value)
                 <div class="rounded-xl border border-line bg-sidebar px-4 py-3"><p class="text-xs text-sage">{{ __('trails.'.$label) }}</p><p class="mt-1 text-lg font-semibold tabular-nums">{{ $value }}</p></div>

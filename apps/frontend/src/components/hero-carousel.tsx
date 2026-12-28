@@ -1,5 +1,7 @@
 "use client";
 
+import "./hero-carousel.css";
+
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { GalleryPhoto, Language } from "@/lib/portal-types";
