@@ -45,7 +45,7 @@ return [
     'gpx_segments' => 'Route segments',
     'gpx_explore_hint' => 'Zoom in, then scroll to explore',
     'gpx_file' => 'GPX file',
-    'gpx_hint' => 'Optional .gpx, maximum 5 MB and 50,000 points. Uploading a new file replaces the current route. Leave empty to keep it.',
+    'gpx_hint' => 'Optional .gpx, maximum 5 MB and 50,000 points. Only upload your own GPX recordings or files with permission/open license. Uploading a new file replaces the current route; leave empty to keep it.',
     'gpx_invalid' => 'Use a valid GPX track or route with coordinates, up to 5 MB and 50,000 points.',
     'gpx_view' => 'View GPX route',
     'gpx_download' => 'Download GPX',

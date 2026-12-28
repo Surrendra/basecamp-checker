@@ -45,7 +45,7 @@
                 <div class="grid gap-5 sm:grid-cols-2">
                     <x-admin.input name="latitude" type="number" :label="__('master.latitude')" :value="$record?->latitude" min="-90" max="90" step="0.0000001" />
                     <x-admin.input name="longitude" type="number" :label="__('master.longitude')" :value="$record?->longitude" min="-180" max="180" step="0.0000001" />
-                    <x-admin.input name="contact_phone" :label="__('master.contact_phone')" :value="$record?->contact_phone" maxlength="40" />
+                    <x-admin.input name="contact_phone" :label="__('master.contact_phone')" :value="$record?->contact_phone" maxlength="40" :hint="__('master.contact_phone_hint')" />
                     <x-admin.input name="daily_capacity" type="number" :label="__('master.daily_capacity')" :value="$record?->daily_capacity ?? 0" required min="0" max="4294967295" step="1" />
                 </div>
             @endif

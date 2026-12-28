@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import basecampLogo from "@/assets/basecamp-logo.png";
 import type { Directory, Language } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
 import { DirectoryExplorer } from "./directory-explorer";
@@ -27,13 +27,15 @@ export function LandingPage({ directory, host, baseDomain, localDomain, lang }: 
       <header className="site-header">
         <div className="site-wrap header-inner">
           <Link href={root} className="brand">
-            <Image
-              src="/basecamp-logo.png"
+            {/* Static asset import emits to /_next/static/media and avoids /_next/image in production. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={basecampLogo.src}
               alt=""
               width={46}
               height={46}
               className="brand-logo"
-              priority
+              decoding="async"
             />
             <span>
               <strong>AkuMendaki</strong>
@@ -127,12 +129,14 @@ export function LandingPage({ directory, host, baseDomain, localDomain, lang }: 
           </div>
 
           <aside className="booking-card">
-            <Image
-              src="/basecamp-logo.png"
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={basecampLogo.src}
               alt=""
               width={60}
               height={60}
               className="booking-logo"
+              loading="lazy"
             />
             <h3>{c.book}</h3>
             <p>{c.bookHint}</p>
@@ -148,12 +152,14 @@ export function LandingPage({ directory, host, baseDomain, localDomain, lang }: 
           <div className="footer-grid">
             <div className="footer-brand-col">
               <div className="brand">
-                <Image
-                  src="/basecamp-logo.png"
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={basecampLogo.src}
                   alt=""
                   width={44}
                   height={44}
                   className="footer-logo"
+                  loading="lazy"
                 />
                 <span>
                   <strong>AkuMendaki</strong>

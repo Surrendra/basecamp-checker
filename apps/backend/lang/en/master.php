@@ -22,6 +22,7 @@ return [
     'latitude' => 'Latitude',
     'longitude' => 'Longitude',
     'contact_phone' => 'Contact phone',
+    'contact_phone_hint' => 'Displayed on the public portal. Only enter an official basecamp service number already published for hikers, never a private personal number.',
     'daily_capacity' => 'Daily capacity',
     'all_statuses' => 'All statuses',
     'all_mountains' => 'All mountains',

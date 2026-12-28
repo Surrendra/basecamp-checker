@@ -22,6 +22,7 @@ return [
     'latitude' => 'Lintang',
     'longitude' => 'Bujur',
     'contact_phone' => 'Telepon kontak',
+    'contact_phone_hint' => 'Tampil di portal publik. Hanya cantumkan nomor layanan informasi basecamp yang sudah dipublikasikan terbuka untuk pendaki, bukan nomor pribadi tertutup.',
     'daily_capacity' => 'Kapasitas harian',
     'all_statuses' => 'Semua status',
     'all_mountains' => 'Semua gunung',

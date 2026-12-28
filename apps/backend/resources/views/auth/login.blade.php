@@ -4,7 +4,7 @@
     <main class="login-shell">
         <aside class="login-story" aria-labelledby="login-story-title">
             <a href="/" class="relative z-10 inline-flex items-center gap-3 text-lg font-semibold tracking-tight text-white">
-                <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="44" height="44"
+                <img src="/images/basecamp-logo.png?v=2" alt="" width="44" height="44"
                     class="size-11 shrink-0 rounded-full object-contain ring-1 ring-white/25">
                 {{ __('common.application') }}
             </a>
@@ -26,7 +26,7 @@
         <div class="login-main">
             <header class="flex items-center justify-between gap-4">
                 <a href="/" class="flex items-center gap-2 font-semibold text-forest lg:invisible">
-                    <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="32" height="32"
+                    <img src="/images/basecamp-logo.png?v=2" alt="" width="32" height="32"
                         class="size-8 shrink-0 rounded-full object-contain">
                     AkuMendaki
                 </a>

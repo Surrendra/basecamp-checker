@@ -45,7 +45,7 @@ return [
     'gpx_segments' => 'Segmen rute',
     'gpx_explore_hint' => 'Perbesar, lalu gulir untuk menjelajah',
     'gpx_file' => 'File GPX',
-    'gpx_hint' => 'Opsional .gpx, maksimal 5 MB dan 50.000 titik. Upload file baru mengganti rute saat ini. Kosongkan untuk mempertahankannya.',
+    'gpx_hint' => 'Opsional .gpx, maksimal 5 MB dan 50.000 titik. Gunakan file GPX milik sendiri atau yang berizin/berlisensi bebas. Upload file baru mengganti rute saat ini; kosongkan untuk mempertahankannya.',
     'gpx_invalid' => 'Gunakan GPX track atau route yang valid dengan koordinat, maksimal 5 MB dan 50.000 titik.',
     'gpx_view' => 'Lihat rute GPX',
     'gpx_download' => 'Unduh GPX',
