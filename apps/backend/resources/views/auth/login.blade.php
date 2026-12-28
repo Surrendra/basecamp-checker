@@ -4,7 +4,8 @@
     <main class="login-shell">
         <aside class="login-story" aria-labelledby="login-story-title">
             <a href="/" class="relative z-10 inline-flex items-center gap-3 text-lg font-semibold tracking-tight text-white">
-                <span class="flex size-11 items-center justify-center rounded-xl border border-white/20 bg-white/10"><x-admin.icon name="mountain" class="size-6" /></span>
+                <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="44" height="44"
+                    class="size-11 shrink-0 rounded-full object-contain ring-1 ring-white/25">
                 {{ __('common.application') }}
             </a>
             <div class="relative z-10 my-auto max-w-md py-16">
@@ -24,7 +25,11 @@
         </aside>
         <div class="login-main">
             <header class="flex items-center justify-between gap-4">
-                <a href="/" class="flex items-center gap-2 font-semibold text-forest lg:invisible"><x-admin.icon name="mountain" />Basecamp</a>
+                <a href="/" class="flex items-center gap-2 font-semibold text-forest lg:invisible">
+                    <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="32" height="32"
+                        class="size-8 shrink-0 rounded-full object-contain">
+                    AkuMendaki
+                </a>
                 <x-admin.language-switcher />
             </header>
             <section class="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center py-12 sm:py-16" aria-labelledby="login-title">

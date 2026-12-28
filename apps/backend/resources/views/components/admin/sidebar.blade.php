@@ -5,10 +5,9 @@
     <div class="sidebar-brand flex h-20 shrink-0 items-center gap-3 px-5">
         <a href="{{ route('dashboard') }}" class="flex min-w-0 items-center gap-3"
             aria-label="{{ __('navigation.basecamp_dashboard') }}">
-            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-forest text-white">
-                <x-admin.icon name="mountain" class="size-6" />
-            </span>
-            <span class="sidebar-copy"><span class="block text-base font-semibold tracking-tight">Basecamp</span>
+            <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="40" height="40"
+                class="size-10 shrink-0 rounded-full object-contain">
+            <span class="sidebar-copy"><span class="block text-base font-semibold tracking-tight">AkuMendaki</span>
                 <span class="text-[11px] tracking-widest text-sage">{{ __('navigation.management') }}</span>
             </span>
         </a>

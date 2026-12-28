@@ -9,7 +9,7 @@ return [
     'workspace' => 'Workspace',
     'people_access' => 'People & access',
     'admin_navigation' => 'Administrative navigation',
-    'basecamp_dashboard' => 'Basecamp dashboard',
+    'basecamp_dashboard' => 'AkuMendaki dashboard',
     'close' => 'Close navigation',
     'main' => 'Main navigation',
     'toggle' => 'Toggle navigation',

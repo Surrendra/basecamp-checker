@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\Basecamp;
 use App\Models\BasecampRegulation;
+use App\Models\BasecampSetting;
 use App\Models\HikingTrail;
+use App\Models\Mountain;
 use App\Models\Reservation;
 use App\Models\ReservationDetail;
 use App\Models\TrailClosure;
@@ -134,5 +136,125 @@ class PublicPortalTest extends TestCase
         $this->withHeaders(['X-Basecamp-Host' => $camp->subdomain.'.basecamp.test', 'X-Forwarded-Host' => $other->subdomain.'.basecamp.test'])->getJson('/api/public/basecamp?basecamp_id='.$other->id)->assertOk()->assertJsonPath('data.basecamp.subdomain', $camp->subdomain);
         $this->host($camp)->postJson('/api/public/basecamp', [])->assertMethodNotAllowed();
         $this->host($camp)->getJson('/api/public/hikers')->assertNotFound();
+    }
+
+    public function test_directory_publishes_active_mountains_basecamps_and_trails_on_base_domain_only(): void
+    {
+        $activeMountain = Mountain::factory()->create([
+            'code' => 'DIR-MNT-ACTIVE',
+            'name' => 'AA Directory Active Mountain',
+            'elevation_meters' => '2500.00',
+            'status' => 'active',
+        ]);
+        $inactiveMountain = Mountain::factory()->create([
+            'code' => 'DIR-MNT-INACTIVE',
+            'name' => 'AA Directory Inactive Mountain',
+            'status' => 'inactive',
+        ]);
+
+        $activeCamp = Basecamp::factory()->create([
+            'mountain_id' => $activeMountain->id,
+            'code' => 'DIR-CAMP-ACTIVE',
+            'name' => 'Active Camp Internal',
+            'subdomain' => 'dir-active-camp',
+            'address' => 'Jl. Pendakian No. 1',
+            'contact_phone' => '+628123456789',
+            'latitude' => '-8.2420000',
+            'longitude' => '115.3750000',
+            'daily_capacity' => 99,
+            'status' => 'active',
+        ]);
+        BasecampSetting::create([
+            'basecamp_id' => $activeCamp->id,
+            'public_name' => 'Active Camp Public',
+            'primary_color' => '#1e5245',
+            'public_description' => 'Official directory description.',
+            'reservations_enabled' => false,
+        ]);
+        Basecamp::factory()->create([
+            'mountain_id' => $activeMountain->id,
+            'code' => 'DIR-CAMP-INACTIVE',
+            'status' => 'inactive',
+        ]);
+        Basecamp::factory()->create([
+            'mountain_id' => $inactiveMountain->id,
+            'code' => 'DIR-CAMP-HIDDEN',
+            'status' => 'active',
+        ]);
+
+        $activeTrail = HikingTrail::factory()->create([
+            'basecamp_id' => $activeCamp->id,
+            'code' => 'DIR-TRL-1',
+            'name' => 'Main Summit Route',
+            'distance_km' => '7.500',
+            'status' => 'active',
+        ]);
+        $activeTrail->gpx_path = 'trails/example.gpx';
+        $activeTrail->save();
+
+        HikingTrail::factory()->create([
+            'basecamp_id' => $activeCamp->id,
+            'code' => 'DIR-TRL-INACTIVE',
+            'status' => 'inactive',
+        ]);
+
+        BasecampRegulation::factory()->create([
+            'basecamp_id' => $activeCamp->id,
+            'code' => 'REG-1',
+            'version' => 1,
+            'effective_from' => now()->subDay(),
+            'effective_until' => null,
+        ]);
+        BasecampRegulation::factory()->create([
+            'basecamp_id' => $activeCamp->id,
+            'code' => 'REG-1',
+            'version' => 2,
+            'effective_from' => now()->subHour(),
+            'effective_until' => null,
+        ]);
+        TrailClosure::create([
+            'hiking_trail_id' => $activeTrail->id,
+            'starts_at' => now('UTC')->subHour(),
+            'ends_at' => now('UTC')->addDay(),
+            'reason' => 'Weather watch',
+        ]);
+
+        foreach (['dir-active-camp.basecamp.test', 'admin.basecamp.test', 'api.basecamp.test', 'evil.test'] as $host) {
+            $this->withHeaders(['X-Basecamp-Host' => $host])->getJson('/api/public/directory')->assertNotFound();
+        }
+        $this->withHeaders(['X-Basecamp-Host' => 'basecamp.test'])->postJson('/api/public/directory', [])->assertMethodNotAllowed();
+
+        $this->withHeaders(['X-Basecamp-Host' => 'www.basecamp.test'])->getJson('/api/public/directory')->assertOk();
+        $json = $this->withHeaders(['X-Basecamp-Host' => 'basecamp.test'])
+            ->getJson('/api/public/directory')
+            ->assertOk()
+            ->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('data.online_booking_available', false)
+            ->json();
+
+        $mountains = collect($json['data']['mountains']);
+        $this->assertFalse($mountains->contains('code', 'DIR-MNT-INACTIVE'));
+
+        $foundMountain = $mountains->firstWhere('code', 'DIR-MNT-ACTIVE');
+        $this->assertNotNull($foundMountain);
+        $this->assertSame(1, $foundMountain['basecamps_count']);
+        $this->assertSame(1, $foundMountain['trails_count']);
+
+        $campData = $foundMountain['basecamps'][0];
+        $this->assertSame('Active Camp Public', $campData['name']);
+        $this->assertSame('dir-active-camp', $campData['subdomain']);
+        $this->assertSame('#1e5245', $campData['primary_color']);
+        $this->assertSame(1, $campData['regulations_count']);
+        $this->assertSame(1, $campData['active_closures_count']);
+        $this->assertArrayNotHasKey('daily_capacity', $campData);
+        $this->assertArrayNotHasKey('settings', $campData);
+
+        $trailData = $campData['trails'][0];
+        $this->assertSame($activeTrail->id, $trailData['id']);
+        $this->assertTrue($trailData['has_gpx']);
+        $this->assertTrue($trailData['is_closed_now']);
+        $this->assertSame(1, $trailData['upcoming_closures_count']);
+        $this->assertArrayNotHasKey('gpx_path', $trailData);
+        $this->assertArrayNotHasKey('created_by', $trailData);
     }
 }

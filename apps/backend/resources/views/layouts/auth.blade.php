@@ -4,7 +4,10 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') · Basecamp</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/basecamp-logo.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/basecamp-logo.png') }}?v=2">
+    <title>@yield('title') · AkuMendaki</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -14,7 +17,8 @@
     @else
     <main class="mx-auto max-w-md px-4 py-12 sm:py-20">
         <a href="/" class="mb-9 flex items-center justify-center gap-3 text-lg font-semibold text-forest">
-            <span class="rounded-xl bg-forest p-3 text-white"><x-admin.icon name="mountain" /></span>
+            <img src="{{ asset('images/basecamp-logo.png') }}" alt="" width="44" height="44"
+                class="size-11 shrink-0 rounded-full object-contain">
             {{ __('common.application') }}
         </a>
         <div class="mb-5 flex justify-end"><x-admin.language-switcher /></div>

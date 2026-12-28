@@ -29,3 +29,108 @@
 @media(min-width:1000px){.photo-tile:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto;min-height:280px}.photo-grid:has(>.photo-tile:only-child){grid-template-columns:repeat(2,minmax(0,1fr))}.photo-grid:has(>.photo-tile:only-child)>.photo-tile{aspect-ratio:16/9}}
 @media(max-width:999px){.site-header nav{gap:15px;font-size:13px}.header-inner{gap:18px}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.photo-grid{grid-template-columns:1fr}.photo-dialog{padding:15px}.photo-dialog-controls button{padding:9px 12px}}
+
+
+/* Base-domain directory landing page */
+.landing-hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.button.hero-outline{border-color:#ffffff52;color:#f3f7ef;background:#ffffff12}
+.button.hero-outline:hover{background:#ffffff24}
+.landing-hero-stats{max-width:760px;flex-wrap:wrap}
+
+.directory-toolbar{display:flex;flex-direction:column;gap:16px;margin-bottom:36px;padding:22px;background:#f1f4ed;border:1px solid var(--line);border-radius:14px}
+.directory-search-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.directory-search-input{flex:1 1 280px;min-height:46px;padding:10px 16px;border-radius:8px;border:1px solid #c6d4c5;background:white;color:var(--ink);font-size:15px}
+.filter-toggle,.filter-reset{min-height:46px;padding:10px 16px;border-radius:8px;border:1px solid #c6d4c5;background:white;color:var(--ink);font-size:14px;font-weight:600}
+.filter-toggle.active{background:var(--forest);color:white;border-color:var(--forest)}
+.filter-reset{background:transparent;color:var(--muted)}
+.filter-pills{display:flex;flex-wrap:wrap;gap:8px}
+.filter-pill{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:7px 14px;border-radius:999px;border:1px solid #cdd9cb;background:white;color:var(--ink);font-size:13px;font-weight:600;transition:background .15s,border-color .15s}
+.filter-pill small{font-weight:400;color:var(--muted);font-size:12px}
+.filter-pill.active{background:var(--forest);border-color:var(--forest);color:white}
+.filter-pill.active small{color:#d4e2d5}
+.directory-result-summary{font-size:13px;color:var(--muted)}
+.directory-empty{display:flex;flex-direction:column;align-items:flex-start;gap:16px}
+
+.mountain-stack{display:flex;flex-direction:column;gap:48px}
+.mountain-block{display:flex;flex-direction:column;gap:22px}
+.mountain-banner{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;padding:28px 32px;border-radius:16px;background:linear-gradient(135deg,#18392e 0%,#234b3c 62%,#2e5d4a 100%);color:white}
+.mountain-banner-main{max-width:740px}
+.mountain-eyebrow-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.code-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:#ffffff20;color:#eaf2e5;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.code-pill.subtle{background:#edf2e9;color:#3d5a46}
+.elevation-pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;background:var(--gold);color:#20372d;font-size:12px;font-weight:700}
+.mountain-banner h3{font-size:clamp(1.65rem,2.8vw,2.35rem);font-weight:500;letter-spacing:-.03em}
+.mountain-description{margin-top:12px;color:#d6e2d4;font-size:15px;line-height:1.65}
+.mountain-banner-stats{display:flex;gap:28px;flex-shrink:0;padding-left:28px;border-left:1px solid #ffffff26}
+.mountain-banner-stats div{display:flex;flex-direction:column;min-width:76px}
+.mountain-banner-stats strong{font-size:28px;font-weight:500;line-height:1.1}
+.mountain-banner-stats span{font-size:12px;color:#c3d6c5;margin-top:4px}
+
+.basecamp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.basecamp-card{position:relative;display:flex;flex-direction:column;background:white;border:1px solid #d9e3d6;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px #18392e08}
+.basecamp-accent{height:5px;background:var(--camp-color,var(--forest))}
+.basecamp-card-inner{display:flex;flex-direction:column;gap:20px;padding:26px;height:100%}
+.basecamp-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.basecamp-codes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.subdomain-pill{font-size:12px;color:var(--muted);background:#f6f8f4;border:1px solid var(--line);border-radius:6px;padding:3px 8px;word-break:break-all}
+.basecamp-header h4{margin:0;font-size:21px;font-weight:600;line-height:1.25;letter-spacing:-.02em}
+.basecamp-portal-btn{flex-shrink:0;min-height:42px;padding:9px 16px;font-size:13px;white-space:nowrap}
+.basecamp-description{font-size:14px;color:var(--muted);line-height:1.65}
+
+.basecamp-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin:0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.basecamp-meta>div:first-child{grid-column:1/-1}
+.basecamp-meta dt{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5c7864;margin-bottom:4px}
+.basecamp-meta dd{margin:0;font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+
+.basecamp-badges{display:flex;flex-wrap:wrap;gap:8px}
+.info-badge{display:inline-flex;align-items:center;padding:5px 10px;border-radius:6px;background:#eef3eb;color:#274a38;font-size:12px;font-weight:600}
+.info-badge.warning{background:#f7eed9;color:#8a6427}
+
+.basecamp-trails{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.basecamp-trails .eyebrow{margin-bottom:4px;font-size:11px}
+.small-empty{font-size:14px}
+.basecamp-trail-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.basecamp-trail-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 16px;border-radius:10px;background:#f7f9f5;border:1px solid #e2eae0}
+.basecamp-trail-info{min-width:0;display:flex;flex-direction:column;gap:6px}
+.basecamp-trail-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.basecamp-trail-title-row strong{font-size:15px;line-height:1.35}
+.trail-code{font-size:11px;color:var(--muted);background:white;border:1px solid var(--line);border-radius:4px;padding:2px 6px}
+.basecamp-trail-desc{font-size:13px;color:var(--muted);line-height:1.5}
+.basecamp-trail-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.tag-gpx{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:#dfeee5;color:#175a40;font-size:11px;font-weight:700;letter-spacing:.05em}
+.tag-warning{display:inline-flex;align-items:center;padding:2px 7px;border-radius:4px;background:#f7eed9;color:#8a6427;font-size:11px;font-weight:700}
+.tag-open{display:inline-flex;align-items:center;padding:4px 8px;border-radius:5px;background:#e4f1e8;color:#1b5f42;font-size:12px;font-weight:600}
+.trail-open-link{flex-shrink:0;font-size:13px;font-weight:700;color:var(--forest);white-space:nowrap}
+.trail-open-link:hover{text-decoration:underline}
+
+.directory-table-wrap{background:white}
+.directory-table td{vertical-align:top}
+.table-sub{display:block;font-size:12px;color:var(--muted);margin-top:2px;font-weight:400}
+.table-link{font-weight:600;color:var(--forest)}
+.table-link:hover{text-decoration:underline}
+.table-trail-name{font-weight:600;color:var(--ink)}
+.table-badges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
+.guide-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:64px;align-items:start}
+.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.guide-step{padding:22px;border-radius:12px;border:1px solid var(--line);background:white}
+.guide-step h3{font-size:16px;letter-spacing:-.01em;margin-bottom:10px}
+.guide-step p{font-size:14px;color:var(--muted);line-height:1.6}
+
+@media(max-width:1024px){
+  .basecamp-grid{grid-template-columns:1fr}
+  .guide-grid{grid-template-columns:1fr;gap:36px}
+  .guide-steps{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  .mountain-banner{flex-direction:column;align-items:flex-start;padding:22px;gap:20px}
+  .mountain-banner-stats{padding-left:0;border-left:0;padding-top:16px;border-top:1px solid #ffffff26;width:100%}
+  .basecamp-header{flex-direction:column;align-items:stretch}
+  .basecamp-portal-btn{width:100%}
+  .basecamp-meta{grid-template-columns:1fr}
+  .basecamp-trail-item{flex-direction:column;align-items:flex-start}
+}
+
+.brand-logo{width:46px;height:46px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block}
+.footer-logo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block;box-shadow:0 0 0 1px #ffffff24}
+.booking-logo{width:60px;height:60px;border-radius:50%;object-fit:contain;display:block;margin-bottom:25px;box-shadow:0 0 0 1px #ffffff26}

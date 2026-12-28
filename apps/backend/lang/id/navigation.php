@@ -9,7 +9,7 @@ return [
     'workspace' => 'Ruang kerja',
     'people_access' => 'Pengguna & akses',
     'admin_navigation' => 'Navigasi administrasi',
-    'basecamp_dashboard' => 'Dasbor Basecamp',
+    'basecamp_dashboard' => 'Dasbor AkuMendaki',
     'close' => 'Tutup navigasi',
     'main' => 'Navigasi utama',
     'toggle' => 'Buka atau tutup navigasi',

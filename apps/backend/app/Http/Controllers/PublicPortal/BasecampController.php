@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\PublicPortal\AvailabilityRequest;
 use App\Services\Administration\GalleryImage;
 use App\Services\PublicPortal\PublicBasecamp;
+use App\Services\PublicPortal\PublicHostname;
 use Illuminate\Http\Request;
 
 class BasecampController extends Controller
@@ -27,6 +28,14 @@ class BasecampController extends Controller
     private function respond(array $data)
     {
         return response()->json(['data' => $data])->header('Cache-Control', 'private, no-store')->header('Vary', 'Host, X-Basecamp-Host')->header('X-Content-Type-Options', 'nosniff');
+    }
+
+    public function directory(Request $request, PublicBasecamp $service, PublicHostname $hostname)
+    {
+        $host = $request->header('X-Basecamp-Host', $request->getHost());
+        abort_unless($hostname->isBaseDomain($host), 404);
+
+        return $this->respond($service->directory());
     }
 
     public function profile(Request $request, PublicBasecamp $service)

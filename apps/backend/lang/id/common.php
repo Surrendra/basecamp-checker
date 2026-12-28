@@ -2,7 +2,7 @@
 
 return [
     'skip_content' => 'Lewati ke konten',
-    'application' => 'Manajemen Basecamp',
+    'application' => 'AkuMendaki',
     'tagline' => 'Dekat dengan alam. Dibangun untuk manusia.',
     'status' => 'Status',
     'name' => 'Nama',

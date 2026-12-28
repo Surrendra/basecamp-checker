@@ -25,6 +25,25 @@ components:
     Unavailable:
       description: Backend unavailable; no stack trace or configuration is exposed.
 paths:
+  /directory:
+    get:
+      summary: List active mountains with nested active basecamps and active hiking trails for the base-domain landing page
+      operationId: publicDirectory
+      parameters:
+        - {$ref: '#/components/parameters/Hostname'}
+      responses:
+        '200':
+          description: Public summary counts and active mountains containing active basecamps and active trails with public profile, contact, coordinate, GPX flag, regulation count, and closure indicators. Excludes inactive records, daily_capacity, GPX paths, creator IDs, and personal data.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '404': {$ref: '#/components/responses/NotFound'}
+        '429': {description: Rate limit exceeded.}
+        '503': {$ref: '#/components/responses/Unavailable'}
   /basecamp/carousel-images/{photo}:
     get:
       summary: Stream an active carousel image owned by the hostname-resolved basecamp

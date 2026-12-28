@@ -2,7 +2,7 @@
 
 return [
     'skip_content' => 'Skip to content',
-    'application' => 'Basecamp Management',
+    'application' => 'AkuMendaki',
     'tagline' => 'Connected to nature. Built for people.',
     'status' => 'Status',
     'name' => 'Name',

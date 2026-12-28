@@ -23,5 +23,21 @@ class PublicHostnameTest extends TestCase
     {
         $this->app->detectEnvironment(fn () => 'production');
         $this->assertNull(app(PublicHostname::class)->subdomain('batur.localhost:3000'));
+        $this->assertFalse(app(PublicHostname::class)->isBaseDomain('localhost:3000'));
+        $this->assertFalse(app(PublicHostname::class)->isBaseDomain('127.0.0.1:3000'));
+        $this->assertTrue(app(PublicHostname::class)->isBaseDomain('basecamp.test'));
+        $this->assertTrue(app(PublicHostname::class)->isBaseDomain('www.basecamp.test'));
+    }
+
+    public function test_base_domain_detection_allows_root_www_and_local_aliases_only(): void
+    {
+        config(['basecamp.base_domain' => 'basecamp.test', 'basecamp.public_local_domain' => 'localhost']);
+        $r = app(PublicHostname::class);
+        foreach (['basecamp.test', 'BASECAMP.TEST:3000', 'basecamp.test.', 'www.basecamp.test', 'www.basecamp.test:3000', 'localhost', 'localhost:3000', '127.0.0.1:3000'] as $host) {
+            $this->assertTrue($r->isBaseDomain($host), $host);
+        }
+        foreach (['batur.basecamp.test', 'batur.localhost:3000', 'admin.basecamp.test', 'api.basecamp.test', 'mail.basecamp.test', 'static.basecamp.test', 'www.www.basecamp.test', 'basecamp.test.evil.test', 'basecamp.test:0', 'basecamp.test:70000', 'https://basecamp.test'] as $host) {
+            $this->assertFalse($r->isBaseDomain($host), $host);
+        }
     }
 }

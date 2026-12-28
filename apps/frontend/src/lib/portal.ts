@@ -1,15 +1,23 @@
 import { headers } from "next/headers";
-import { resolvePublicLabel } from "./hostname";
+import { isBaseDomainHost, resolvePublicLabel } from "./hostname";
 
 export class PortalFailure extends Error {
   constructor(public status: number) { super("Public portal unavailable"); }
 }
+
 export async function portalHost() {
   const host = (await headers()).get("host") || "";
   const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || "basecamp.test";
   const localDomain = process.env.NODE_ENV !== "production" ? (process.env.PUBLIC_LOCAL_DOMAIN || "localhost") : (process.env.PUBLIC_LOCAL_DOMAIN || "");
-  return { host, label: resolvePublicLabel(host, baseDomain, localDomain), baseDomain };
+  return {
+    host,
+    label: resolvePublicLabel(host, baseDomain, localDomain),
+    isBaseDomain: isBaseDomainHost(host, baseDomain, localDomain),
+    baseDomain,
+    localDomain,
+  };
 }
+
 export async function portalFetch<T>(path: string, host: string): Promise<T> {
   const base = (process.env.BACKEND_API_URL || "http://127.0.0.1:8000/api").replace(/\/$/, "");
   let response: Response;

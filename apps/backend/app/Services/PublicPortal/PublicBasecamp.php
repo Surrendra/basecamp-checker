@@ -5,6 +5,7 @@ namespace App\Services\PublicPortal;
 use App\Models\Basecamp;
 use App\Models\BasecampRegulation;
 use App\Models\HikingTrail;
+use App\Models\Mountain;
 use App\Models\Reservation;
 use App\Models\TrailClosure;
 use App\Models\TrailQuota;
@@ -26,6 +27,121 @@ class PublicBasecamp
         abort_if($label === null, 404);
 
         return Basecamp::where('subdomain', $label)->where('status', 'active')->whereHas('mountain', fn ($q) => $q->where('status', 'active'))->with(['mountain', 'settings'])->firstOrFail();
+    }
+
+    public function directory(): array
+    {
+        $now = now('UTC');
+        $mountains = Mountain::where('status', 'active')
+            ->orderBy('name')
+            ->limit(100)
+            ->with([
+                'basecamps' => fn ($q) => $q->where('status', 'active')
+                    ->orderBy('name')
+                    ->with([
+                        'settings',
+                        'hikingTrails' => fn ($tq) => $tq->where('status', 'active')
+                            ->orderBy('name')
+                            ->with([
+                                'closures' => fn ($cq) => $cq->where('ends_at', '>', $now)->orderBy('starts_at'),
+                            ]),
+                    ]),
+            ])
+            ->get();
+
+        $basecampIds = $mountains->flatMap(fn (Mountain $m) => $m->basecamps->pluck('id'))->all();
+        $regulationCounts = $basecampIds === []
+            ? collect()
+            : BasecampRegulation::whereIn('basecamp_id', $basecampIds)
+                ->effectiveAt($now)
+                ->get(['basecamp_id', 'code'])
+                ->groupBy('basecamp_id')
+                ->map(fn ($rows) => $rows->pluck('code')->unique()->count());
+
+        $totalBasecamps = 0;
+        $totalTrails = 0;
+        $gpxTrails = 0;
+        $totalClosures = 0;
+
+        $items = $mountains->map(function (Mountain $mountain) use ($now, $regulationCounts, &$totalBasecamps, &$totalTrails, &$gpxTrails, &$totalClosures): array {
+            $mountainTrails = 0;
+            $basecamps = $mountain->basecamps->take(100)->map(function (Basecamp $camp) use ($now, $regulationCounts, &$mountainTrails, &$totalTrails, &$gpxTrails, &$totalClosures): array {
+                $settings = $camp->settings;
+                $color = $settings?->primary_color;
+                $campClosures = 0;
+
+                $trails = $camp->hikingTrails->take(100)->map(function (HikingTrail $trail) use ($now, &$campClosures, &$gpxTrails, &$totalClosures): array {
+                    $closuresCount = $trail->closures->count();
+                    $closedNow = $trail->closures->contains(fn (TrailClosure $c) => $c->starts_at->lte($now) && $c->ends_at->gt($now));
+                    $hasGpx = (bool) $trail->gpx_path;
+                    $campClosures += $closuresCount;
+                    $totalClosures += $closuresCount;
+                    if ($hasGpx) {
+                        $gpxTrails++;
+                    }
+
+                    return [
+                        'id' => $trail->id,
+                        'code' => $trail->code,
+                        'name' => $trail->name,
+                        'description' => $trail->description,
+                        'distance_km' => $trail->distance_km,
+                        'has_gpx' => $hasGpx,
+                        'is_closed_now' => $closedNow,
+                        'upcoming_closures_count' => $closuresCount,
+                    ];
+                })->values()->all();
+
+                $trailCount = count($trails);
+                $mountainTrails += $trailCount;
+                $totalTrails += $trailCount;
+
+                return [
+                    'id' => $camp->id,
+                    'code' => $camp->code,
+                    'name' => $settings?->public_name ?: $camp->name,
+                    'subdomain' => $camp->subdomain,
+                    'description' => $settings?->public_description,
+                    'address' => $camp->address,
+                    'phone' => $camp->contact_phone,
+                    'latitude' => $camp->latitude,
+                    'longitude' => $camp->longitude,
+                    'primary_color' => is_string($color) && preg_match('/\A#[0-9a-f]{6}\z/iD', $color) ? $color : '#234b3c',
+                    'trails_count' => $trailCount,
+                    'active_closures_count' => $campClosures,
+                    'regulations_count' => (int) ($regulationCounts->get($camp->id) ?? 0),
+                    'trails' => $trails,
+                ];
+            })->values()->all();
+
+            $basecampCount = count($basecamps);
+            $totalBasecamps += $basecampCount;
+
+            return [
+                'id' => $mountain->id,
+                'code' => $mountain->code,
+                'name' => $mountain->name,
+                'description' => $mountain->description,
+                'elevation_meters' => $mountain->elevation_meters,
+                'basecamps_count' => $basecampCount,
+                'trails_count' => $mountainTrails,
+                'basecamps' => $basecamps,
+            ];
+        })->values()->all();
+
+        return [
+            'summary' => [
+                'mountains_count' => count($items),
+                'basecamps_count' => $totalBasecamps,
+                'trails_count' => $totalTrails,
+                'gpx_trails_count' => $gpxTrails,
+                'active_closures_count' => $totalClosures,
+            ],
+            'mountains' => $items,
+            'timezone' => config('trails.timezone'),
+            'local_today' => now(config('trails.timezone'))->format('Y-m-d'),
+            'online_booking_available' => false,
+        ];
     }
 
     public function trail(Basecamp $basecamp, int $id): HikingTrail

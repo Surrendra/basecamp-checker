@@ -3,12 +3,15 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Basecamp Administration</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/basecamp-logo.png') }}?v=2">
+    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=2">
+    <link rel="apple-touch-icon" href="{{ asset('images/basecamp-logo.png') }}?v=2">
+    <title>AkuMendaki Administration</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
     <main class="mx-auto max-w-3xl px-6 py-20" x-data="{ expanded: false }">
-        <p class="font-semibold text-emerald-700">Basecamp Management System</p>
+        <p class="font-semibold text-emerald-700">AkuMendaki</p>
         <h1 class="mt-4 text-4xl font-bold">Administration foundation</h1>
         <p class="mt-6">Laravel, Blade, Alpine.js, and Tailwind CSS are ready.</p>
         <button type="button" class="mt-8 rounded bg-emerald-700 px-4 py-2 text-white" @click="expanded = !expanded" :aria-expanded="expanded" aria-controls="foundation-details">Foundation details</button>
