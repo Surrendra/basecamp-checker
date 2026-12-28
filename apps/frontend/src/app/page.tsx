@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { portalHost, portalFetch, PortalFailure } from "@/lib/portal";
+import { buildBaseDomainUrl } from "@/lib/hostname";
 import type { Directory, Profile, Language } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
 import { PortalShell, PortalSkeleton, PortalUnavailable, Mark, localDateTime } from "@/components/portal-shell";
@@ -28,7 +29,8 @@ async function Home({ searchParams }: Props) {
   try { profile = await portalFetch<Profile>("/basecamp", context.host); } catch (error) { if (error instanceof PortalFailure && error.status === 404) notFound(); return <PortalUnavailable lang={lang} />; }
   const b = profile.basecamp; const telephone = (b.phone || "").replace(/[^+\d]/g, "");
   const directions = b.latitude !== null && b.longitude !== null ? `https://www.openstreetmap.org/?mlat=${encodeURIComponent(b.latitude)}&mlon=${encodeURIComponent(b.longitude)}#map=15/${encodeURIComponent(b.latitude)}/${encodeURIComponent(b.longitude)}` : null;
-  return <PortalShell profile={profile} lang={lang}>
+  const directoryUrl = buildBaseDomainUrl(context.host, context.baseDomain, context.localDomain, `/?lang=${lang}`);
+  return <PortalShell profile={profile} lang={lang} directoryUrl={directoryUrl}>
     <HeroCarousel photos={profile.carousel || []} name={b.name} lang={lang}><div className="site-wrap hero-content"><p className="eyebrow light">{b.mountain.name} · {c.updated}</p><h1>{c.hero}</h1><p className="hero-intro">{c.intro}</p><a className="button gold" href="#jalur">{c.explore}</a><div className="hero-stats"><div><span>{c.elevation}</span><strong>{b.mountain.elevation_meters ? `${Number(b.mountain.elevation_meters).toLocaleString(lang)} m` : "—"}</strong></div><div><span>{c.routes}</span><strong>{profile.trails.length}</strong></div><div><span>{c.timezone}</span><strong>UTC +08</strong></div></div></div></HeroCarousel>
     <section id="tentang" className="site-wrap section about-grid"><div><p className="eyebrow">{c.about}</p><h2>{c.aboutTitle}</h2></div><div className="about-copy"><p className="lead">{b.description || c.aboutHint}</p>{b.address && <p className="muted">{b.address}</p>}<a className="text-link" href="#kontak">{c.contact}</a></div></section>
     <section id="jalur" className="trail-section"><div className="site-wrap section"><div className="section-heading"><div><p className="eyebrow">{c.check}</p><h2>{c.trails}</h2></div><p>{c.map} · {c.quota}</p></div><div className="trail-grid">{profile.trails.map((trail, index) => <Link className="trail-card" key={trail.id} href={`/jalur/${trail.id}?lang=${lang}`}><div className={`trail-art trail-art-${index % 3}`}><Mark /><span>{trail.has_gpx ? "GPX" : "BASECAMP"}</span></div><div className="trail-card-body"><p className="eyebrow">{b.mountain.name}</p><h3>{trail.name}</h3><p className="line-clamp-3">{trail.description || c.aboutHint}</p><div className="trail-card-bottom"><span>{trail.distance_km !== null ? `${Number(trail.distance_km).toLocaleString(lang)} km` : c.unavailable}</span><strong>{c.detail}</strong></div></div></Link>)}</div>{!profile.trails.length && <p className="empty-state">{c.noTrails}</p>}</div></section>

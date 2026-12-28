@@ -4,6 +4,7 @@ import {
   resolvePublicLabel,
   isBaseDomainHost,
   buildBasecampUrl,
+  buildBaseDomainUrl,
   displayBasecampHost,
 } from '../src/lib/hostname.ts';
 
@@ -77,5 +78,13 @@ test('basecamp subdomain links preserve local or production domain and port', ()
   assert.equal(
     displayBasecampHost('agung-pengubengan', 'basecamp.test:8443', 'basecamp.test', ''),
     'agung-pengubengan.basecamp.test:8443',
+  );
+  assert.equal(
+    buildBaseDomainUrl('batur-toya-bungkah.localhost:3000', 'akumendaki.xyz', 'localhost', '/?lang=id'),
+    '//localhost:3000/?lang=id',
+  );
+  assert.equal(
+    buildBaseDomainUrl('batur-toya-bungkah.akumendaki.xyz', 'akumendaki.xyz', '', '/?lang=en'),
+    '//akumendaki.xyz/?lang=en',
   );
 });

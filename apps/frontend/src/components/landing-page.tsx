@@ -145,24 +145,65 @@ export function LandingPage({ directory, host, baseDomain, localDomain, lang }: 
 
       <footer className="site-footer">
         <div className="site-wrap">
-          <div className="footer-top">
-            <div className="brand">
-              <Image
-                src="/basecamp-logo.png"
-                alt=""
-                width={48}
-                height={48}
-                className="footer-logo"
-              />
-              <span>
-                <strong>AkuMendaki</strong>
-                <small>{c.dirSubtitle}</small>
-              </span>
+          <div className="footer-grid">
+            <div className="footer-brand-col">
+              <div className="brand">
+                <Image
+                  src="/basecamp-logo.png"
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="footer-logo"
+                />
+                <span>
+                  <strong>AkuMendaki</strong>
+                  <small>{c.dirSubtitle}</small>
+                </span>
+              </div>
+              <p className="footer-desc">{c.dirFooter}</p>
             </div>
-            <p>{c.dirFooter}</p>
+
+            <div className="footer-col">
+              <p className="footer-heading">{c.footerNav}</p>
+              <ul className="footer-links">
+                <li><a href="#gunung">{c.dirNavMountains}</a></li>
+                <li><a href="#basecamp">{c.dirNavBasecamps}</a></li>
+                <li><a href="#jalur">{c.dirNavTrails}</a></li>
+                <li><a href="#panduan">{c.dirNavGuide}</a></li>
+              </ul>
+            </div>
+
+            <div className="footer-col">
+              <p className="footer-heading">{c.footerEcosystem}</p>
+              <ul className="footer-links">
+                <li>
+                  <a
+                    className="footer-primary-domain"
+                    href="https://yaha-labs.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span>yaha-labs.com ↗</span>
+                    <small>{c.footerMainDomainLabel}</small>
+                  </a>
+                </li>
+                <li>
+                  <Link href={`/?lang=${lang === "id" ? "en" : "id"}`}>
+                    {c.footerLanguage}: {lang === "id" ? "English" : "Bahasa Indonesia"}
+                  </Link>
+                </li>
+                <li className="footer-meta-item">{directory.timezone} · UTC +08</li>
+              </ul>
+            </div>
           </div>
+
           <div className="footer-bottom">
-            <span>AkuMendaki · {directory.timezone}</span>
+            <span>
+              © {directory.local_today.slice(0, 4)} AkuMendaki · {c.footerMainDomainLabel}:{" "}
+              <a className="footer-inline-link" href="https://yaha-labs.com" target="_blank" rel="noopener noreferrer">
+                yaha-labs.com
+              </a>
+            </span>
             <span>{c.book}</span>
           </div>
         </div>

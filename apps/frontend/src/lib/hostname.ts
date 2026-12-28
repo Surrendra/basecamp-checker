@@ -49,3 +49,14 @@ export function buildBasecampUrl(subdomain: string, host: string, baseDomain: st
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   return `//${targetHost}${normalizedPath}`;
 }
+
+export function buildBaseDomainUrl(host: string, baseDomain: string, localDomain = "", path = "/"): string {
+  const parsed = parseHost(host);
+  const base = normalizeDomain(baseDomain);
+  const local = normalizeDomain(localDomain);
+  const useLocal = Boolean(parsed && local && (parsed.name === local || parsed.name.endsWith("." + local) || parsed.name === "127.0.0.1"));
+  const targetDomain = useLocal ? local : base;
+  const port = parsed?.port ? `:${parsed.port}` : "";
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `//${targetDomain}${port}${normalizedPath}`;
+}

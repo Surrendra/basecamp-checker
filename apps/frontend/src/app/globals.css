@@ -135,5 +135,32 @@
 }
 
 .brand-logo{width:46px;height:46px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block}
-.footer-logo{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block;box-shadow:0 0 0 1px #ffffff24}
+.footer-logo{width:44px;height:44px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block;box-shadow:0 0 0 1px #ffffff24}
 .booking-logo{width:60px;height:60px;border-radius:50%;object-fit:contain;display:block;margin-bottom:25px;box-shadow:0 0 0 1px #ffffff26}
+
+/* Balanced 3-column footer for base domain & subdomain portals */
+.site-footer{padding:64px 0 32px;border-top:1px solid #ffffff12}
+.footer-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr) minmax(0,1.1fr);gap:48px;align-items:start;padding-bottom:44px}
+.footer-brand-col{display:flex;flex-direction:column;gap:16px;max-width:360px}
+.footer-desc{font-size:14px;line-height:1.7;color:#adc2b0}
+.footer-col{display:flex;flex-direction:column;gap:16px;min-width:0;padding-top:4px}
+.footer-heading{font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#d6c391}
+.footer-links{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;font-size:14px;line-height:1.45;color:#dbe6d9}
+.footer-links a{display:inline-flex;align-items:center;gap:8px;transition:color .15s}
+.footer-links a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.footer-primary-domain small{padding:2px 7px;border-radius:999px;background:#ffffff14;border:1px solid #ffffff22;color:#d6c391;font-size:10px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;text-decoration:none}
+.footer-meta-item{font-size:13px;color:#8fa894;padding-top:2px}
+.footer-inline-link{color:#e6d39f;text-decoration:underline;text-underline-offset:3px}
+.footer-inline-link:hover{color:white}
+.footer-bottom{border-top:1px solid #ffffff1c;padding-top:24px;font-size:12px;color:#9eb5a2;align-items:center;gap:16px}
+
+@media(max-width:900px){
+  .footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 32px}
+  .footer-brand-col{grid-column:1/-1;max-width:520px}
+}
+@media(max-width:600px){
+  .site-footer{padding:48px 0 28px}
+  .footer-grid{grid-template-columns:1fr;gap:32px;padding-bottom:32px}
+  .footer-col{padding-top:0}
+  .footer-bottom{align-items:flex-start;gap:10px}
+}

@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { portalHost, portalFetch, PortalFailure } from "@/lib/portal";
+import { buildBaseDomainUrl } from "@/lib/hostname";
 import type { Profile, TrailDetail, Availability, Language } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
 import { PortalShell, PortalSkeleton, PortalUnavailable, localDateTime } from "@/components/portal-shell";
@@ -16,7 +17,8 @@ async function TrailPage({params,searchParams}:Props){
  let availability:Availability|null=null;
  try{availability=await portalFetch<Availability>(`/trails/${trail}/availability?from=${encodeURIComponent(validFrom)}&days=14`,context.host);}catch{/* Availability must not hide the trail when the date/upstream is unavailable. */}
  const geometry=detail.geometry;
- return <PortalShell profile={profile} lang={lang} trailId={detail.trail.id}>
+ const directoryUrl=buildBaseDomainUrl(context.host,context.baseDomain,context.localDomain,`/?lang=${lang}`);
+ return <PortalShell profile={profile} lang={lang} trailId={detail.trail.id} directoryUrl={directoryUrl}>
   <section className="trail-title site-wrap"><Link className="text-link" href={`/?lang=${lang}#jalur`}>{c.back}</Link><p className="eyebrow">{profile.basecamp.mountain.name} · {detail.trail.code}</p><h1>{detail.trail.name}</h1><p>{detail.trail.description||c.aboutHint}</p><div className="trail-tags"><span>{detail.trail.distance_km!==null?`${Number(detail.trail.distance_km).toLocaleString(lang)} km`:c.unavailable}</span><span>{c.timezone}</span>{geometry&&<span>{geometry.count.toLocaleString(lang)} GPS</span>}</div></section>
   <div className="site-wrap trail-content"><section className="map-section"><div className="section-heading"><h2>{c.map}</h2><span>{c.updated}</span></div>{geometry?<RouteMap geometry={geometry} providers={profile.map_providers} lang={lang}/>:<p className="empty-state">{c.noGpx}</p>}
    {geometry&&<><div className="elevation-cards">{([['gain',c.gain],['loss',c.loss],['minimum',c.low],['maximum',c.high]] as const).map(([key,label])=><div key={key}><span>{label}</span><strong>{geometry.elevation[key]!==null?geometry.elevation[key].toLocaleString(lang,{maximumFractionDigits:1}):"—"}<small> m</small></strong></div>)}</div>
