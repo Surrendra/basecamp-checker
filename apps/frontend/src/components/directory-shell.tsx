@@ -3,6 +3,7 @@ import basecampLogo from "@/assets/basecamp-logo.png";
 import type { Language } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
 import { HashScroll } from "./hash-scroll";
+import { ProjectNotice } from "./project-notice";
 
 type Props = {
   lang: Language;
@@ -63,6 +64,8 @@ export function DirectoryShell({ lang, path, timezone, localToday, children }: P
       </header>
 
       <main id="content">{children}</main>
+
+      <ProjectNotice lang={lang} />
 
       <footer className="site-footer">
         <div className="site-wrap">

@@ -116,6 +116,54 @@
 .footer-logo{width:44px;height:44px;flex-shrink:0;border-radius:50%;object-fit:contain;display:block;box-shadow:0 0 0 1px #ffffff24}
 .booking-logo{width:60px;height:60px;border-radius:50%;object-fit:contain;display:block;margin-bottom:25px;box-shadow:0 0 0 1px #ffffff26}
 
+/* Non-affiliation disclaimer above the footer */
+.project-notice{overflow:hidden;background:#f3ecd8;border-top:1px solid #dccfa6;color:#2f3b31;font-size:16px;line-height:1.65}
+.project-notice-inner{display:flex;align-items:flex-end;justify-content:space-between;gap:48px}
+.project-notice-text{max-width:680px;padding:36px 0}
+.project-notice-text p{margin:0}
+.project-notice-text .project-notice-title{margin-bottom:6px;font-size:20px;font-weight:700;line-height:1.3;color:#17382c}
+.project-notice-art{display:block;width:320px;flex-shrink:0;margin-bottom:-2px}
+.project-notice-ridge{stroke:#23493a;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1}
+.project-notice-ridge.is-far{stroke:#b9a468;stroke-width:2}
+.project-notice-sun{fill:#dcbf78}
+.project-notice-art{overflow:visible}
+.project-notice-cloud{fill:#fffaf0;transform:translateX(20px)}
+.project-notice-cloud.is-late{transform:translateX(250px)}
+/* Walks along the front ridge; stands on the summit when motion is off. */
+.project-notice-hiker{offset-path:path("M6 108 74 44 94 66 132 16 178 74 200 54 266 108");offset-rotate:0deg;offset-distance:49.6%}
+.project-notice-step{fill:#b4552d;stroke:#b4552d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.project-notice-step .project-notice-pack{stroke:#17382c;stroke-width:3.5}
+@media(prefers-reduced-motion:no-preference){
+  .project-notice-hiker{animation:notice-trek 24s linear infinite}
+  .project-notice-step{animation:notice-step .6s ease-in-out infinite alternate}
+  .project-notice-cloud{animation:notice-cloud 32s linear infinite}
+  .project-notice-cloud.is-late{animation-duration:44s;animation-delay:-24s}
+}
+@keyframes notice-trek{0%{offset-distance:0%;opacity:0}4%{opacity:1}44%,54%{offset-distance:49.6%}96%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes notice-step{from{transform:rotate(-4deg)}to{transform:translateY(-1.5px) rotate(4deg)}}
+@keyframes notice-cloud{0%{transform:translateX(-30px);opacity:0}12%,85%{opacity:1}100%{transform:translateX(280px);opacity:0}}
+@media(max-width:800px){
+  .project-notice-inner{flex-direction:column;align-items:stretch;gap:0}
+  .project-notice-text{padding:30px 0 12px}
+  .project-notice-art{width:240px;align-self:flex-end}
+}
+/* Scroll-linked; browsers without view timelines show the finished drawing. */
+@supports (animation-timeline:view()){
+  @media(prefers-reduced-motion:no-preference){
+    .project-notice{view-timeline:--project-notice block}
+    .project-notice-text,.project-notice-ridge,.project-notice-sun,.project-notice-trek{animation:linear both;animation-timeline:--project-notice}
+    .project-notice-text{animation-name:notice-rise;animation-range:entry 10% entry 100%}
+    .project-notice-ridge{animation-name:notice-draw;animation-range:entry 40% entry 200%}
+    .project-notice-ridge.is-far{animation-range:entry 70% entry 220%}
+    .project-notice-trek{animation-name:notice-fade;animation-range:entry 100% entry 200%}
+    .project-notice-sun{animation-name:notice-sun;animation-range:entry 60% entry 220%}
+  }
+}
+@keyframes notice-rise{from{opacity:.25;transform:translateY(18px)}}
+@keyframes notice-fade{from{opacity:0}}
+@keyframes notice-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes notice-sun{from{opacity:0;transform:translateY(44px)}}
+
 /* Balanced 3-column footer for base domain & subdomain portals */
 .site-footer{padding:64px 0 32px;border-top:1px solid #ffffff12}
 .footer-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr) minmax(0,1.1fr);gap:48px;align-items:start;padding-bottom:44px}
