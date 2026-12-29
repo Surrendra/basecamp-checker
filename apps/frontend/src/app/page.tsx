@@ -23,7 +23,7 @@ async function Home({ searchParams }: Props) {
       if (error instanceof PortalFailure && error.status === 404) notFound();
       return <PortalUnavailable lang={lang} />;
     }
-    return <LandingPage directory={directory} host={context.host} baseDomain={context.baseDomain} localDomain={context.localDomain} lang={lang} />;
+    return <LandingPage directory={directory} baseDomain={context.baseDomain} lang={lang} />;
   }
   let profile: Profile;
   try { profile = await portalFetch<Profile>("/basecamp", context.host); } catch (error) { if (error instanceof PortalFailure && error.status === 404) notFound(); return <PortalUnavailable lang={lang} />; }

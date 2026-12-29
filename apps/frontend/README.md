@@ -21,8 +21,12 @@ development, open `http://batur-toya-bungkah.localhost:3000` (or an existing act
 basecamp's subdomain). The local alias must match Laravel's `PUBLIC_LOCAL_DOMAIN`.
 Unknown, reserved, and inactive basecamps are unavailable.
 
+On the base domain (`http://localhost:3000`) the directory has three pages: `/` lists
+mountains, `/gunung/{id}` shows one mountain with its basecamps, and `/jalur` searches all
+trails. Contacts, coordinates, regulations, and quotas appear only in basecamp portals.
+
 The portal includes profile, trails, GPX maps and elevations, informational quotas,
 closures, regulations, and Indonesian/English UI. Booking, payments, accounts,
 and check-in are deferred. See [Phase 7 report](../../docs/phase-7-report.md).
 
-`pnpm test` runs hostname validation tests using Node 24.
+`pnpm test` runs hostname and directory tests using Node 24.
