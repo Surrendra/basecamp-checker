@@ -3,9 +3,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/png" href="/images/basecamp-logo.png?v=2">
+    <link rel="icon" type="image/png" href="{{ Vite::asset('resources/images/basecamp-logo.png') }}">
     <link rel="shortcut icon" href="/favicon.ico?v=2">
-    <link rel="apple-touch-icon" href="/images/basecamp-logo.png?v=2">
+    <link rel="apple-touch-icon" href="{{ Vite::asset('resources/images/basecamp-logo.png') }}">
     <title>AkuMendaki Administration</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

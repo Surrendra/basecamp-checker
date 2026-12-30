@@ -1,3 +1,6 @@
+// Images referenced from Blade via Vite::asset() must be part of the build, so they are
+// served under /build like the CSS and JS.
+import.meta.glob(["../images/**"], { eager: true, query: "?url", import: "default" });
 import Alpine from "alpinejs";
 import { registerAdmin } from "./admin/interactions.js";
 import { registerToasts } from "./admin/toast.js";
