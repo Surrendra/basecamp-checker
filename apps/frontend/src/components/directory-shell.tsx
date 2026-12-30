@@ -51,6 +51,7 @@ export function DirectoryShell({ lang, path, timezone, localToday, children }: P
             <Link href={`${root}#gunung`}>{c.dirNavMountains}</Link>
             <Link href={trailsHref} aria-current={path === "/jalur" ? "page" : undefined}>{c.dirNavTrails}</Link>
             <Link href={`${root}#panduan`}>{c.dirNavGuide}</Link>
+            <Link href={`${root}#persiapan`}>{c.dirNavPreparation}</Link>
           </nav>
 
           <Link
@@ -95,6 +96,8 @@ export function DirectoryShell({ lang, path, timezone, localToday, children }: P
                 <li><Link href={`${root}#gunung`}>{c.dirNavMountains}</Link></li>
                 <li><Link href={trailsHref}>{c.dirNavTrails}</Link></li>
                 <li><Link href={`${root}#panduan`}>{c.dirNavGuide}</Link></li>
+                <li><Link href={`${root}#persiapan`}>{c.dirNavPreparation}</Link></li>
+                <li><Link href={`${root}#tanya-jawab`}>{c.dirNavFaq}</Link></li>
               </ul>
             </div>
 
@@ -129,7 +132,6 @@ export function DirectoryShell({ lang, path, timezone, localToday, children }: P
                 yaha-labs.com
               </a>
             </span>
-            <span>{c.book}</span>
           </div>
         </div>
       </footer>

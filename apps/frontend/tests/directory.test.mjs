@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { countClosures, filterTrails, findMountain, flattenTrails, trailStatus } from '../src/lib/directory.ts';
+import { countClosures, filterTrails, findMountain, flattenTrails, rankByElevation, trailStatus } from '../src/lib/directory.ts';
 
 const trail = (id, name, extra = {}) => ({
   id, code: `T-${id}`, name, description: null, distance_km: null, has_gpx: false,
@@ -52,6 +52,13 @@ test('closure status prefers a current closure and counts trails, not periods', 
   assert.equal(trailStatus({ is_closed_now: false, upcoming_closures_count: 0 }), 'open');
   assert.deepEqual(countClosures(mountains[0].basecamps[0].trails), { closed: 1, scheduled: 0 });
   assert.deepEqual(countClosures([]), { closed: 0, scheduled: 0 });
+});
+
+test('elevation ranking sorts numerically and leaves out missing values', () => {
+  const heights = { 1: '999.50', 2: '3014.00', 12: null };
+  const input = mountains.map((item) => ({ ...item, elevation_meters: heights[item.id] }));
+  assert.deepEqual(rankByElevation(input).map((item) => [item.id, item.meters]), [[2, 3014], [1, 999.5]]);
+  assert.deepEqual(rankByElevation([{ ...mountains[0], elevation_meters: '0.00' }]), []);
 });
 
 test('text search ignores case and outer spaces across trail, basecamp, mountain and address', () => {

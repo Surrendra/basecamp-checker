@@ -7,7 +7,7 @@ export type Profile = {
   map_providers: MapProviders;
   basecamp: { name: string; subdomain: string; description: string | null; address: string | null; phone: string | null; latitude: string | null; longitude: string | null; primary_color: string; mountain: { name: string; elevation_meters: string | null } };
   trails: Trail[]; closures: Closure[]; regulations: { code: string; version: number; title: string; content: string; is_required: boolean }[];
-  timezone: string; local_today: string; online_booking_available: false;
+  timezone: string; local_today: string; reservations_enabled: boolean; online_booking_available: false;
 };
 export type Geometry = { segments: number[][][]; lines: string[]; count: number; elevation: { gain: number | null; loss: number | null; minimum: number | null; maximum: number | null; readings: number; partial: boolean; profiles: string[]; distance_km: number } };
 export type TrailDetail = { trail: Trail; geometry: Geometry | null; closures: Closure[] };

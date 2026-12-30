@@ -170,7 +170,7 @@ class PublicBasecamp
             'map_providers' => config('trails.maps'),
             'carousel' => $camp->carouselImages()->where('is_active', true)->limit(20)->get()->map(fn ($photo) => ['id' => $photo->id, 'caption' => $photo->caption, 'width' => $photo->width, 'height' => $photo->height])->all(),
             'gallery' => $camp->photos()->limit(20)->get()->map(fn ($photo) => ['id' => $photo->id, 'caption' => $photo->caption, 'width' => $photo->width, 'height' => $photo->height])->all(),
-            'trails' => $camp->hikingTrails()->where('status', 'active')->orderBy('name')->limit(100)->get()->map(fn ($t) => $this->summary($t))->all(), 'closures' => $this->closures($camp), 'regulations' => $regulations, 'timezone' => config('trails.timezone'), 'local_today' => now(config('trails.timezone'))->format('Y-m-d'), 'online_booking_available' => false];
+            'trails' => $camp->hikingTrails()->where('status', 'active')->orderBy('name')->limit(100)->get()->map(fn ($t) => $this->summary($t))->all(), 'closures' => $this->closures($camp), 'regulations' => $regulations, 'timezone' => config('trails.timezone'), 'local_today' => now(config('trails.timezone'))->format('Y-m-d'), 'reservations_enabled' => (bool) $settings?->reservations_enabled, 'online_booking_available' => false];
     }
 
     public function detail(Basecamp $camp, HikingTrail $trail): array

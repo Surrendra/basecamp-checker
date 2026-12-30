@@ -48,6 +48,11 @@
                     <x-admin.input name="contact_phone" :label="__('master.contact_phone')" :value="$record?->contact_phone" maxlength="40" :hint="__('master.contact_phone_hint')" />
                     <x-admin.input name="daily_capacity" type="number" :label="__('master.daily_capacity')" :value="$record?->daily_capacity ?? 0" required min="0" max="4294967295" step="1" />
                 </div>
+                @php($reservationsEnabled = (string) (int) old('reservations_enabled', $record?->settings?->reservations_enabled ?? false))
+                <x-admin.select name="reservations_enabled" :label="__('master.reservations_enabled')" required :hint="__('master.reservations_enabled_hint')">
+                    <option value="0" @selected($reservationsEnabled === '0')>{{ __('master.reservations_off') }}</option>
+                    <option value="1" @selected($reservationsEnabled === '1')>{{ __('master.reservations_on') }}</option>
+                </x-admin.select>
             @endif
             <p class="text-sm text-sage">{{ __('master.new_status') }}</p>
             @if ($record)<p class="text-sm">{{ __('common.status') }}: {{ __('common.'.$record->status) }}</p>@endif
