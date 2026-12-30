@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { Language, Profile } from "@/lib/portal-types";
 import { text } from "@/lib/copy";
+import { HashScroll } from "./hash-scroll";
+import { ProjectNotice } from "./project-notice";
 
 export function Mark({ className = "" }: { className?: string }) {
   return (
@@ -31,6 +33,7 @@ export function PortalShell({
 
   return (
     <div lang={lang} style={{ "--camp-color": basecamp.primary_color } as React.CSSProperties}>
+      <HashScroll />
       <a className="skip-link" href="#content">
         {lang === "id" ? "Lewati ke konten" : "Skip to content"}
       </a>
@@ -63,6 +66,8 @@ export function PortalShell({
       </header>
 
       <main id="content">{children}</main>
+
+      <ProjectNotice lang={lang} />
 
       <footer className="site-footer">
         <div className="site-wrap">
