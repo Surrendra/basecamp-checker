@@ -130,7 +130,7 @@ export function PortalShell({
                 yaha-labs.com
               </a>
             </span>
-            <span>{c.book}</span>
+            {profile.reservations_enabled && <span>{c.book}</span>}
           </div>
         </div>
       </footer>

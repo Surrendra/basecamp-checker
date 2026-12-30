@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\AuditLog;
 use App\Models\Basecamp;
+use App\Models\BasecampSetting;
 use App\Models\Mountain;
 use App\Models\Permission;
 use App\Models\Role;
@@ -100,6 +101,50 @@ class MasterDataTest extends TestCase
             $this->assertDatabaseHas($resource, ['id' => $recordId, 'status' => 'active']);
             $this->assertSame(4, AuditLog::where('subject_table', $resource)->where('subject_id', $recordId)->count());
         }
+    }
+
+    public function test_reservation_switch_is_saved_audited_and_published_without_touching_other_settings(): void
+    {
+        $this->login($this->user());
+        $mountain = Mountain::factory()->create(['status' => 'active']);
+        $id = $this->postJson('/admin/basecamps', $this->campData($mountain))->assertCreated()->json('data.id');
+        $public = fn () => $this->withHeaders(['X-Basecamp-Host' => 'phase-four.basecamp.test'])->getJson('/api/public/basecamp')->assertOk();
+        $public()->assertJsonPath('data.reservations_enabled', false);
+
+        $this->putJson('/admin/basecamps/'.$id, $this->campData($mountain, ['reservations_enabled' => '1']))->assertOk();
+        $public()->assertJsonPath('data.reservations_enabled', true)->assertJsonPath('data.online_booking_available', false);
+        $log = AuditLog::where('subject_table', 'basecamps')->where('subject_id', $id)->latest('id')->firstOrFail();
+        $this->assertSame(['reservations_enabled' => false], $log->old_values);
+        $this->assertTrue($log->new_values['reservations_enabled']);
+        $this->withHeader('X-Admin-Fragment', 'form')->get('/admin/basecamps/'.$id.'/edit')->assertOk()->assertSee('<option value="1" selected', false);
+
+        // Omitting the field, or resending the same value, changes and audits nothing.
+        BasecampSetting::where('basecamp_id', $id)->update(['public_name' => 'Kept Name']);
+        $count = AuditLog::count();
+        $this->putJson('/admin/basecamps/'.$id, $this->campData($mountain))->assertOk();
+        $this->putJson('/admin/basecamps/'.$id, $this->campData($mountain, ['reservations_enabled' => '1']))->assertOk();
+        $this->assertSame($count, AuditLog::count());
+        $public()->assertJsonPath('data.reservations_enabled', true);
+
+        $this->putJson('/admin/basecamps/'.$id, $this->campData($mountain, ['reservations_enabled' => '0']))->assertOk();
+        $public()->assertJsonPath('data.reservations_enabled', false)->assertJsonPath('data.basecamp.name', 'Kept Name');
+        $this->assertSame(1, BasecampSetting::where('basecamp_id', $id)->count());
+    }
+
+    public function test_reservation_switch_rejects_invalid_values_mountains_and_out_of_scope_basecamps(): void
+    {
+        $camp = Basecamp::factory()->create();
+        $foreign = Basecamp::factory()->create();
+        $this->login($this->user());
+        foreach (['', 'yes', 2] as $value) {
+            $this->putJson('/admin/basecamps/'.$camp->id, $this->campData($camp->mountain, ['reservations_enabled' => $value]))->assertUnprocessable()->assertJsonValidationErrors('reservations_enabled');
+        }
+        $this->postJson('/admin/mountains', $this->mountainData(['reservations_enabled' => '1']))->assertUnprocessable()->assertJsonValidationErrors('reservations_enabled');
+
+        $actor = $this->user('basecamp_admin', ['basecamps.view', 'basecamps.update']);
+        $this->campAssignment($actor, $camp);
+        $this->login($actor)->putJson('/admin/basecamps/'.$foreign->id, $this->campData($foreign->mountain, ['reservations_enabled' => '1']))->assertNotFound();
+        $this->assertDatabaseMissing('basecamp_settings', ['basecamp_id' => $foreign->id, 'reservations_enabled' => true]);
     }
 
     public function test_mountain_validation_rejects_invalid_fields_and_duplicate_codes(): void

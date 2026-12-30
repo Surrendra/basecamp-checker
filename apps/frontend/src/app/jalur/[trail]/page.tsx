@@ -28,7 +28,7 @@ async function TrailPage({params,searchParams}:Props){
   {availability?<div className="quota-table-wrap"><table className="quota-table"><thead><tr><th>{c.date}</th><th>{c.capacity}</th><th>{c.left}</th><th>{c.notices}</th></tr></thead><tbody>{availability.dates.map(day=><tr key={day.date}><td>{new Intl.DateTimeFormat(lang==="id"?"id-ID":"en-GB",{dateStyle:"medium",timeZone:"Asia/Makassar"}).format(new Date(day.date+"T00:00:00+08:00"))}</td><td>{day.configured?day.capacity:c.unconfigured}</td><td>{!day.configured?"—":day.capacity===0?<span className="quota-empty">{c.zero}</span>:<strong>{day.remaining}</strong>}</td><td>{day.closure_affected?<span className="quota-warning">{c.affected}</span>:"—"}</td></tr>)}</tbody></table></div>:<p className="empty-state">{c.unavailableQuota}</p>}
   </section>
   {detail.closures.length>0&&<section className="trail-closures"><h2>{c.closures}</h2><div className="closure-list">{detail.closures.map((closure,index)=><article className="closure-card" key={index}><span className="closure-icon">!</span><div><p className="closure-date">{localDateTime(closure.starts_at,lang)} — {localDateTime(closure.ends_at,lang)}</p><p>{closure.reason}</p></div></article>)}</div></section>}
-  <aside className="booking-strip"><div><h3>{c.book}</h3><p>{c.bookHint}</p></div><Link className="button outline" href={`/?lang=${lang}#kontak`}>{c.phone}</Link></aside>
+  {profile.reservations_enabled&&<aside className="booking-strip"><div><h3>{c.book}</h3><p>{c.bookHint}</p></div><Link className="button outline" href={`/?lang=${lang}#kontak`}>{c.phone}</Link></aside>}
   </div>
  </PortalShell>;
 }
