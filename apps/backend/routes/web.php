@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AttendanceController;
 use App\Http\Controllers\Admin\BasecampCarouselController;
 use App\Http\Controllers\Admin\BasecampGalleryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -57,6 +58,10 @@ Route::middleware(['auth', 'auth.session', EnsureActiveAdministrator::class])->g
         Route::put('reservations/{record}', [$reservationController, 'update'])->whereNumber('record')->name('reservations.update');
         Route::get('reservations/{record}/transition/{action}', [$reservationController, 'transitionForm'])->whereNumber('record')->whereIn('action', ['confirm', 'cancel'])->name('reservations.transition-form');
         Route::post('reservations/{record}/{action}', [$reservationController, 'transition'])->whereNumber('record')->whereIn('action', ['confirm', 'cancel'])->name('reservations.transition');
+        Route::get('check-ins/create', [AttendanceController::class, 'create'])->name('check-ins.create');
+        Route::post('check-ins', [AttendanceController::class, 'store'])->middleware('throttle:60,1')->name('check-ins.store');
+        Route::get('reservations/{record}/checkout', [AttendanceController::class, 'checkoutForm'])->whereNumber('record')->name('reservations.checkout-form');
+        Route::post('reservations/{record}/checkout', [AttendanceController::class, 'checkout'])->whereNumber('record')->name('reservations.checkout');
         Route::get('trails/{record}/gpx', [TrailController::class, 'gpx'])->whereNumber('record')->name('trails.gpx');
         foreach (['trails', 'trail_quotas', 'trail_closures'] as $resource) {
             $controller = TrailController::class;

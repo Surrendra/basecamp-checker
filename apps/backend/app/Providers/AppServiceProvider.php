@@ -20,7 +20,10 @@ use App\Policies\TrailQuotaPolicy;
 use App\Policies\UserPolicy;
 use App\Services\Authorization\PermissionCatalog;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -49,6 +52,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(TrailQuota::class, TrailQuotaPolicy::class);
         Gate::policy(TrailClosure::class, TrailClosurePolicy::class);
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        // The public frontend proxies every guest, so attempts are limited per reservation code, not per IP.
+        RateLimiter::for('self-checkout', fn (Request $request) => Limit::perMinute(5)->by('self-checkout:'.sha1(
+            $request->header('X-Basecamp-Host', $request->getHost()).'|'.(is_string($request->input('code')) ? strtoupper(trim($request->input('code'))) : '')
+        )));
         ResetPassword::createUrlUsing(fn ($user, $token) => config('app.url').'/reset-password/'.$token.'?email='.urlencode($user->getEmailForPasswordReset()));
     }
 }

@@ -81,14 +81,15 @@ class ReservationController extends Controller
     {
         $record = $s->record($request->user(), (int) $request->route('record'));
         Gate::authorize('view', $record);
-        $participants = $record->participants()->with('hiker:id,full_name,phone,email')->orderBy('id')->paginate(20, ['*'], 'participants_page')->withQueryString();
+        $participants = $record->participants()->with(['hiker:id,full_name,phone,email', 'checkLogs'])->orderBy('id')->paginate(20, ['*'], 'participants_page')->withQueryString();
         $logs = $record->statusLogs()->with('changedBy')->orderByDesc('id')->paginate(20, ['*'], 'history_page')->withQueryString();
         $closures = TrailClosure::where('hiking_trail_id', $record->hiking_trail_id)->where('starts_at', '<', $record->expected_return_at)->where('ends_at', '>', $record->starts_at)->orderBy('starts_at')->paginate(10, ['*'], 'closures_page')->withQueryString();
         $date = $record->starts_at->copy()->timezone(config('trails.timezone'))->format('Y-m-d');
         $quota = TrailQuota::where('hiking_trail_id', $record->hiking_trail_id)->where('quota_date', $date)->first();
         $used = $capacity->used($record->hiking_trail_id, $date);
+        $emergency = $record->participants()->where('is_leader', true)->first()?->hiker->emergencyContacts()->orderByDesc('is_primary')->orderBy('id')->first();
 
-        return view('admin.reservations.show', compact('record', 'participants', 'logs', 'closures', 'quota', 'used', 'date'));
+        return view('admin.reservations.show', compact('record', 'participants', 'logs', 'closures', 'quota', 'used', 'date', 'emergency'));
     }
 
     public function store(ReservationRequest $request, ReservationAdministration $s)

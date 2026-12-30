@@ -190,3 +190,15 @@
   .footer-col{padding-top:0}
   .footer-bottom{align-items:flex-start;gap:10px}
 }
+
+/* Guest check-out */
+.checkout-card{max-width:520px;display:flex;flex-direction:column;gap:8px;padding:28px;border:1px solid var(--line);border-radius:14px;background:white}
+.checkout-card label{font-size:14px;font-weight:600;margin-top:10px}
+.checkout-card input{min-height:48px;padding:10px 14px;border:1px solid #c6d4c5;border-radius:8px;background:white;font-size:16px;width:100%}
+.checkout-card .button{margin-top:18px;align-self:flex-start}
+.checkout-hint{font-size:13px;color:var(--muted)}
+.checkout-error{margin-top:10px;padding:12px 14px;border-radius:8px;background:#fbeeea;color:#8f2f1f;font-size:14px}
+.checkout-done h2{font-size:1.6rem}
+.checkout-done dl{margin:14px 0 0;display:grid;gap:12px}
+.checkout-done dt{font-size:12px;color:var(--muted)}
+.checkout-done dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}

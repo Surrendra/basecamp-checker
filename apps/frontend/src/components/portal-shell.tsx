@@ -18,18 +18,20 @@ export function PortalShell({
   lang,
   children,
   trailId,
+  path,
   directoryUrl,
 }: {
   profile: Profile;
   lang: Language;
   children: React.ReactNode;
   trailId?: number;
+  path?: string;
   directoryUrl?: string;
 }) {
   const c = text(lang);
   const { basecamp } = profile;
   const root = `/?lang=${lang}`;
-  const switchHref = `${trailId ? `/jalur/${trailId}` : "/"}?lang=${lang === "id" ? "en" : "id"}`;
+  const switchHref = `${trailId ? `/jalur/${trailId}` : path || "/"}?lang=${lang === "id" ? "en" : "id"}`;
 
   return (
     <div lang={lang} style={{ "--camp-color": basecamp.primary_color } as React.CSSProperties}>
@@ -54,6 +56,7 @@ export function PortalShell({
             <Link href={`${root}#peraturan`}>{c.rules}</Link>
             <Link href={`${root}#galeri`}>{lang === "id" ? "Galeri" : "Gallery"}</Link>
             <Link href={`${root}#kontak`}>{c.contact}</Link>
+            <Link href={`/checkout?lang=${lang}`}>{c.checkoutNav}</Link>
           </nav>
           <Link
             className="language-switch"
@@ -91,6 +94,7 @@ export function PortalShell({
                 <li><Link href={`${root}#peraturan`}>{c.rules}</Link></li>
                 <li><Link href={`${root}#galeri`}>{lang === "id" ? "Galeri" : "Gallery"}</Link></li>
                 <li><Link href={`${root}#kontak`}>{c.contact}</Link></li>
+                <li><Link href={`/checkout?lang=${lang}`}>{c.checkoutNav}</Link></li>
               </ul>
             </div>
 

@@ -24,7 +24,7 @@ class ReservationAdministration
 
     public function query(User $actor): Builder
     {
-        return Reservation::query()->whereIn('basecamp_id', $this->scope->basecamps($actor)->select('basecamps.id'))->with(['basecamp', 'hikingTrail'])->withCount('participants');
+        return Reservation::query()->whereIn('basecamp_id', $this->scope->basecamps($actor)->select('basecamps.id'))->with(['basecamp', 'hikingTrail'])->withCount(['participants', 'participants as checkout_pending_count' => fn ($q) => $q->where('attendance_status', 'checkout_pending')]);
     }
 
     public function record(User $actor, int $id): Reservation

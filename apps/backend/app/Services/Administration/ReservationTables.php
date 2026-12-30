@@ -26,6 +26,6 @@ class ReservationTables
         }
         $rows = $q->orderBy('id')->offset($request->integer('start'))->limit($request->integer('length', 20))->get();
 
-        return ['draw' => $request->integer('draw'), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows->map(fn ($record) => ['code' => $record->code, 'trail' => $record->hikingTrail->name.' · '.$record->basecamp->name, 'type' => __('reservations.'.$record->type), 'starts_at' => str_replace('T', ' ', TrailAdministration::local($record->starts_at)), 'participants_count' => $record->participants_count, 'status' => __('reservations.'.$record->status), 'active' => in_array($record->status, ['confirmed', 'in_progress', 'completed'], true), 'actions' => view('admin.reservations.actions', compact('record'))->render()])->all()];
+        return ['draw' => $request->integer('draw'), 'recordsTotal' => $total, 'recordsFiltered' => $filtered, 'data' => $rows->map(fn ($record) => ['code' => $record->code, 'trail' => $record->hikingTrail->name.' · '.$record->basecamp->name, 'type' => __('reservations.'.$record->type), 'starts_at' => str_replace('T', ' ', TrailAdministration::local($record->starts_at)), 'participants_count' => $record->headcount(), 'status' => __('reservations.'.($record->checkout_pending_count ? 'checkout_pending' : $record->status)), 'active' => in_array($record->status, ['confirmed', 'in_progress', 'completed'], true), 'actions' => view('admin.reservations.actions', compact('record'))->render()])->all()];
     }
 }

@@ -22,8 +22,10 @@ import { createGalleryUploader } from "./admin/gallery-upload.js";
 Alpine.data("gpxExplorer", createGpxExplorer);
 Alpine.data("galleryUpload", createGalleryUploader);
 import { registerReservationForm } from "./admin/reservation-form.js";
+import { registerWalkInForm } from "./admin/walk-in-form.js";
 
 registerReservationForm(Alpine);
+registerWalkInForm(Alpine);
 registerAdmin(Alpine);
 registerToasts(Alpine);
 registerModals(Alpine);

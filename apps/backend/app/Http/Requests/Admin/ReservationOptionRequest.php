@@ -16,6 +16,10 @@ class ReservationOptionRequest extends FormRequest
             return $this->route('resource') !== 'hikers' && $this->user()->can('viewAny', Reservation::class);
         }
 
+        if ($this->route('resource') !== 'hikers' && $this->user()->can('walkIn', Reservation::class)) {
+            return true;
+        }
+
         return $this->user()->can('create', Reservation::class) || $this->user()->hasPermission('reservations.update');
     }
 

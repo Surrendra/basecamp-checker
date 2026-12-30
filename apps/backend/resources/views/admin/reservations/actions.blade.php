@@ -7,4 +7,5 @@
 @if (in_array($record->status,['draft','confirmed'],true) && $record->starts_at->isFuture())
 @can('cancel', $record)<a class="action-item text-danger" href="{{ route('admin.reservations.transition-form',[$record->id,'cancel']) }}" data-modal-url="{{ route('admin.reservations.transition-form',[$record->id,'cancel']) }}">{{ __('reservations.cancel') }}</a>@endcan
 @endif
+@can('checkout', $record)<a class="action-item" href="{{ route('admin.reservations.checkout-form',$record->id) }}" data-modal-url="{{ route('admin.reservations.checkout-form',$record->id) }}">{{ __('reservations.checkout') }}</a>@endcan
 </x-admin.actions-dropdown>

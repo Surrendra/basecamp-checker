@@ -16,11 +16,12 @@ class Reservation extends Model
 
     protected $table = 'reservations';
 
-    protected $fillable = ['basecamp_id', 'hiking_trail_id', 'booked_by', 'code', 'type', 'status', 'starts_at', 'expected_return_at', 'notes'];
+    protected $fillable = ['basecamp_id', 'hiking_trail_id', 'booked_by', 'code', 'type', 'party_size', 'status', 'starts_at', 'expected_return_at', 'notes'];
 
     protected function casts(): array
     {
         return [
+            'party_size' => 'integer',
             'starts_at' => 'datetime',
             'expected_return_at' => 'datetime',
         ];
@@ -89,6 +90,12 @@ class Reservation extends Model
     public function incidentReports(): HasMany
     {
         return $this->hasMany(IncidentReport::class, 'reservation_id');
+    }
+
+    /** People on the trip: the declared head count, never fewer than the recorded participants. */
+    public function headcount(): int
+    {
+        return max((int) $this->party_size, (int) ($this->participants_count ?? $this->participants()->count()));
     }
 
     public function scopeForBasecamp(Builder $query, int $basecampId): Builder

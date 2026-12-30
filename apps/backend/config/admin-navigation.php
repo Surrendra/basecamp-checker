@@ -69,6 +69,13 @@ return [
         'label' => 'reservations.operations',
         'items' => [
             [
+                'permission' => 'reservations.checkin',
+                'route' => 'admin.check-ins.create',
+                'label' => 'reservations.walk_in',
+                'icon' => 'users',
+                'active' => 'admin.check-ins.*',
+            ],
+            [
                 'permission' => 'reservations.view',
                 'route' => 'admin.reservations.index',
                 'label' => 'reservations.title',

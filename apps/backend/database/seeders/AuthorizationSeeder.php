@@ -27,7 +27,8 @@ class AuthorizationSeeder extends Seeder
                 'super_admin' => $permissions->keys()->all(),
                 'mountain_admin' => ['mountains.manage', 'basecamps.manage', 'staff.manage', 'trails.manage', 'regulations.manage', 'reservations.view', 'incidents.manage', 'audit.view'],
                 'basecamp_admin' => ['basecamps.manage', 'staff.manage', 'trails.manage', 'regulations.manage', 'reservations.view', 'reservations.manage', 'attendance.manage', 'inspections.manage', 'violations.review', 'sanctions.issue', 'incidents.manage', 'audit.view'],
-                'basecamp_staff' => ['reservations.view', 'reservations.manage', 'attendance.manage', 'inspections.manage', 'incidents.manage'],
+                // Counter staff record walk-in guests and verify their return.
+                'basecamp_staff' => ['reservations.view', 'reservations.checkin', 'reservations.checkout', 'reservations.manage', 'attendance.manage', 'inspections.manage', 'incidents.manage'],
                 'hiker' => ['profile.manage', 'reservations.create'],
             ];
 

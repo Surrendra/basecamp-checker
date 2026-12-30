@@ -123,3 +123,6 @@ once their header is completed; enforcement belongs to the future inspection ser
 
 No reservation, check-in, checkout, custody, reconciliation, or sanction workflow is
 implemented in this milestone. Database checks are safety rails, not complete workflows.
+
+Later milestones added draft/confirm/cancel reservations and walk-in check-in with
+staff-verified check-out; see `docs/hiker-attendance.md`.
