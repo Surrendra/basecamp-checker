@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Basecamp Public Portal
-  version: 1.2.0
+  version: 1.3.0
   description: Read-only Phase 7 API. No accounts, booking or payments. Responses are no-store.
 servers:
   - url: http://127.0.0.1:8000/api/public
@@ -98,6 +98,9 @@ paths:
                   data:
                     type: object
                     properties:
+                      reservations_enabled:
+                        type: boolean
+                        description: Whether the portal shows how to reserve directly with the basecamp. Set in basecamp master data; false when unset. Does not indicate online booking.
                       carousel:
                         description: Active homepage slides ordered by sort_order then ID, independent of gallery photos. Empty when no slides are configured.
                         type: array

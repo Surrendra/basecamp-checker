@@ -1,13 +1,13 @@
 import Link from "next/link";
-import basecampLogo from "@/assets/basecamp-logo.png";
 import type { Directory, Language } from "@/lib/portal-types";
 import { countLabel, text } from "@/lib/copy";
 import { ClosureBadge } from "./closure-badge";
 import { DirectoryShell } from "./directory-shell";
+import { ElevationComparison, Faq, GpxTrails, Preparation } from "./landing-sections";
 
-type Props = { directory: Directory; baseDomain: string; lang: Language };
+type Props = { directory: Directory; host: string; baseDomain: string; localDomain: string; lang: Language };
 
-export function LandingPage({ directory, baseDomain, lang }: Props) {
+export function LandingPage({ directory, host, baseDomain, localDomain, lang }: Props) {
   const c = text(lang);
   const { summary } = directory;
   const locale = lang === "id" ? "id-ID" : "en-US";
@@ -75,6 +75,7 @@ export function LandingPage({ directory, baseDomain, lang }: Props) {
                         : `${c.elevation}: ${c.unavailable}`}
                     </span>
                     <h3>{mountain.name}</h3>
+                    {mountain.description && <p className="mountain-card-description">{mountain.description}</p>}
                     <p>
                       {countLabel(mountain.basecamps_count, c.dirBasecampUnit, c.dirBasecampsUnit)} ·{" "}
                       {countLabel(mountain.trails_count, c.dirTrailUnit, c.dirTrailsUnit)}
@@ -94,7 +95,10 @@ export function LandingPage({ directory, baseDomain, lang }: Props) {
         )}
       </section>
 
-      <section id="panduan" className="site-wrap section guide-grid">
+      <ElevationComparison directory={directory} lang={lang} />
+      <GpxTrails directory={directory} host={host} baseDomain={baseDomain} localDomain={localDomain} lang={lang} />
+
+      <section id="panduan" className="site-wrap section">
         <div>
           <p className="eyebrow">{c.dirGuideEyebrow}</p>
           <h2>{c.dirGuideTitle}</h2>
@@ -113,24 +117,10 @@ export function LandingPage({ directory, baseDomain, lang }: Props) {
             </div>
           </div>
         </div>
-
-        <aside className="booking-card">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={basecampLogo.src}
-            alt=""
-            width={60}
-            height={60}
-            className="booking-logo"
-            loading="lazy"
-          />
-          <h3>{c.book}</h3>
-          <p>{c.bookHint}</p>
-          <span className="booking-tag">
-            SIMAKSI · {c.updated}
-          </span>
-        </aside>
       </section>
+
+      <Preparation lang={lang} />
+      <Faq lang={lang} />
     </DirectoryShell>
   );
 }

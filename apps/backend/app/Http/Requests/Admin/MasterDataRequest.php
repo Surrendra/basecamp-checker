@@ -36,7 +36,8 @@ class MasterDataRequest extends FormRequest
             'basecamp_id' => ['prohibited'], 'id' => ['prohibited']];
         if ($resource === 'mountains') {
             return $rules + ['description' => ['nullable', 'string', 'max:16000'],
-                'elevation_meters' => ['nullable', 'numeric', 'decimal:0,2', 'between:0,999999.99'], 'mountain_id' => ['prohibited']];
+                'elevation_meters' => ['nullable', 'numeric', 'decimal:0,2', 'between:0,999999.99'], 'mountain_id' => ['prohibited'],
+                'reservations_enabled' => ['prohibited']];
         }
 
         return $rules + ['mountain_id' => ['required', 'integer', Rule::exists('mountains', 'id'), function ($attribute, $value, $fail) use ($id) {
@@ -52,12 +53,13 @@ class MasterDataRequest extends FormRequest
             'address' => ['nullable', 'string', 'max:16000'], 'contact_phone' => ['nullable', 'string', 'max:40'],
             'latitude' => ['nullable', 'numeric', 'decimal:0,7', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'decimal:0,7', 'between:-180,180'],
-            'daily_capacity' => ['required', 'integer', 'between:0,4294967295']];
+            'daily_capacity' => ['required', 'integer', 'between:0,4294967295'],
+            'reservations_enabled' => ['sometimes', 'required', 'boolean']];
     }
 
     public function attributes(): array
     {
-        return collect(['code', 'name', 'description', 'elevation_meters', 'mountain_id', 'subdomain', 'address', 'contact_phone', 'latitude', 'longitude', 'daily_capacity'])
+        return collect(['code', 'name', 'description', 'elevation_meters', 'mountain_id', 'subdomain', 'address', 'contact_phone', 'latitude', 'longitude', 'daily_capacity', 'reservations_enabled'])
             ->mapWithKeys(fn ($field) => [$field => __('master.'.$field)])->all();
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Services\Administration;
 
 use App\Models\Basecamp;
+use App\Models\BasecampSetting;
 use App\Models\Mountain;
 use App\Models\User;
 use App\Services\Authorization\AccessScopeService;
@@ -72,8 +73,10 @@ class MasterData
                 }
                 $changed = $record->isDirty();
                 $record->save();
-                if ($changed) {
-                    $this->audit->record($actor, $resource.($id ? '.updated' : '.created'), $record, [], ['status' => $record->status]);
+                $reservations = $resource === 'basecamps' && array_key_exists('reservations_enabled', $data)
+                    ? $this->saveReservationSetting($record, (bool) $data['reservations_enabled']) : [];
+                if ($changed || $reservations) {
+                    $this->audit->record($actor, $resource.($id ? '.updated' : '.created'), $record, $reservations['old'] ?? [], ['status' => $record->status] + ($reservations['new'] ?? []));
                 }
 
                 return $record;
@@ -91,6 +94,20 @@ class MasterData
             }
             throw $exception;
         }
+    }
+
+    /** Returns the audited change, or an empty array when the switch already had this value. */
+    private function saveReservationSetting(Basecamp $basecamp, bool $enabled): array
+    {
+        $settings = BasecampSetting::firstOrNew(['basecamp_id' => $basecamp->id]);
+        $old = (bool) $settings->reservations_enabled;
+        if ($old === $enabled) {
+            return [];
+        }
+        $settings->reservations_enabled = $enabled;
+        $settings->save();
+
+        return ['old' => ['reservations_enabled' => $old], 'new' => ['reservations_enabled' => $enabled]];
     }
 
     public function status(User $actor, string $resource, int $id, string $status): Mountain|Basecamp

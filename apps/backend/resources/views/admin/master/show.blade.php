@@ -15,6 +15,7 @@
             @endforeach
             @if ($resource === 'basecamps')
                 <div><dt class="text-xs text-sage">{{ __('master.mountain_id') }}</dt><dd class="mt-1">{{ $record->mountain->name }}</dd></div>
+                <div><dt class="text-xs text-sage">{{ __('master.reservations_enabled') }}</dt><dd class="mt-1">{{ __($record->settings?->reservations_enabled ? 'master.reservations_on' : 'master.reservations_off') }}</dd></div>
             @endif
             <div><dt class="text-xs text-sage">{{ __('common.status') }}</dt><dd class="mt-1">{{ __('common.'.$record->status) }}</dd></div>
         </dl>

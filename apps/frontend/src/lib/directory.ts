@@ -59,6 +59,14 @@ export function flattenTrails(mountains: DirectoryMountain[]): TrailRow[] {
   );
 }
 
+/** Highest first; mountains without a usable elevation are left out rather than drawn as zero. */
+export function rankByElevation(mountains: DirectoryMountain[]): { id: number; name: string; meters: number }[] {
+  return mountains
+    .map(({ id, name, elevation_meters }) => ({ id, name, meters: Number(elevation_meters) }))
+    .filter(({ meters }) => Number.isFinite(meters) && meters > 0)
+    .sort((a, b) => b.meters - a.meters);
+}
+
 export function filterTrails(rows: TrailRow[], { query, mountainId, gpxOnly }: TrailFilters): TrailRow[] {
   const needle = query.trim().toLowerCase();
   return rows.filter((row) => {
